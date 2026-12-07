@@ -1,0 +1,485 @@
+/* ============================================================
+   ИВЛЕВА — page-specific & interactive components
+   ============================================================ */
+
+/* ---------- Quiz ---------- */
+
+.quiz {
+  --quiz-accent: var(--brown);
+}
+
+.quiz__progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.quiz__dot {
+  flex: 1;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.quiz__dot span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--brown);
+  transition: width 0.5s var(--ease);
+}
+
+.quiz__dot.is-done span,
+.quiz__dot.is-active span {
+  width: 100%;
+}
+
+.quiz__step {
+  display: none;
+}
+
+.quiz__step.is-active {
+  display: block;
+  animation: fadeUp 0.45s var(--ease) both;
+}
+
+.quiz__step h3 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1;
+}
+
+.quiz__step > p {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quiz__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.42);
+  font-size: 12px;
+  line-height: 1.35;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease),
+    border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.quiz-option svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: var(--brown);
+}
+
+.quiz-option:hover {
+  border-color: rgba(139, 89, 30, 0.4);
+  transform: translateY(-1px);
+}
+
+.quiz-option.is-selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--cream);
+}
+
+.quiz-option.is-selected svg {
+  color: var(--gold-soft);
+}
+
+.quiz__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.quiz__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.quiz__back:hover {
+  color: var(--brown);
+}
+
+.quiz__back svg {
+  width: 13px;
+  height: 13px;
+}
+
+.quiz__result {
+  display: none;
+  animation: fadeUp 0.5s var(--ease) both;
+}
+
+.quiz__result.is-active {
+  display: block;
+}
+
+.quiz-result__card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--cream);
+}
+
+.quiz-result__card .tag {
+  margin-bottom: 10px;
+}
+
+.quiz-result__card h3 {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.quiz-result__card p {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.quiz-result__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.quiz-result__meta strong {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-light);
+}
+
+.quiz-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.quiz-result__actions .btn {
+  min-height: 46px;
+  padding: 12px 16px;
+  font-size: 9px;
+}
+
+.quiz-result__reset {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Booking modal ---------- */
+
+.booking-modal__form {
+  display: grid;
+  gap: 13px;
+}
+
+.booking-modal__form .form-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.booking-modal__form .btn {
+  margin-top: 2px;
+}
+
+.booking-modal__note {
+  margin-top: 12px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted-light);
+  text-align: center;
+}
+
+/* ---------- Map ---------- */
+
+.map-card {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--sand);
+}
+
+.map-card iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  border: 0;
+}
+
+.map-card__badge {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  max-width: 260px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(252, 250, 247, 0.94);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(8px);
+}
+
+.map-card__badge strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.map-card__badge span {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Contact page intro ---------- */
+
+.contact-intro {
+  background: var(--paper);
+}
+
+.contact-intro__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(30px, 5vw, 70px);
+  align-items: center;
+}
+
+.contact-intro h2 {
+  margin-top: 18px;
+}
+
+.contact-intro p {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.contact-intro__list {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.contact-intro__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.contact-intro__list svg {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  flex: 0 0 auto;
+  color: var(--brown);
+}
+
+.contact-intro__media {
+  position: relative;
+  height: clamp(380px, 44vw, 540px);
+  border-radius: 220px 220px 22px 22px;
+  overflow: hidden;
+  background: var(--sand);
+}
+
+.contact-intro__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Legal / privacy ---------- */
+
+.legal {
+  background: var(--paper);
+}
+
+.legal__body {
+  max-width: 860px;
+}
+
+.legal__body h2 {
+  margin-top: 34px;
+  font-size: 30px;
+}
+
+.legal__body h2:first-child {
+  margin-top: 0;
+}
+
+.legal__body p {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.legal__body ul {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding-left: 20px;
+  list-style: disc;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.legal__body a {
+  color: var(--brown);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- Booking page CTA strip ---------- */
+
+.cta-strip {
+  position: relative;
+  padding: clamp(44px, 5vw, 64px) 0;
+  background: var(--brown);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+.cta-strip::before {
+  content: "";
+  position: absolute;
+  top: -100%;
+  right: 8%;
+  width: 380px;
+  height: 380px;
+  border: 1px solid rgba(247, 241, 233, 0.18);
+  border-radius: 50%;
+}
+
+.cta-strip__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.cta-strip h2 {
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  line-height: 0.95;
+}
+
+.cta-strip p {
+  margin-top: 8px;
+  font-size: 12px;
+  color: rgba(247, 241, 233, 0.7);
+}
+
+/* ---------- Image treatment ---------- */
+
+.img-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ratio-4-5 {
+  aspect-ratio: 4 / 5;
+}
+
+.ratio-1-1 {
+  aspect-ratio: 1 / 1;
+}
+
+.ratio-4-3 {
+  aspect-ratio: 4 / 3;
+}
+
+.ratio-3-4 {
+  aspect-ratio: 3 / 4;
+}
+
+/* ---------- Small utility blocks ---------- */
+
+.note {
+  padding: 14px 16px;
+  border-left: 2px solid var(--brown);
+  background: rgba(139, 89, 30, 0.05);
+  border-radius: 0 10px 10px 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 32px 0;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge-row .tag {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Print-friendly ---------- */
+
+@media print {
+  .service-sidebar,
+  .prices__aside,
+  .cta-strip,
+  .booking,
+  .floating-cta {
+    display: none !important;
+  }
+  .service-layout,
+  .prices__layout {
+    grid-template-columns: 1fr !important;
+  }
+}

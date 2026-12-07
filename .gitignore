@@ -1,0 +1,22 @@
+# Local raw media and archives (not part of the website build)
+/*.zip
+/*.mp4
+/*.mov
+/*.cdr
+/*.docx
+/*.pdf
+/*.jpg
+/*.jpeg
+/*.png
+/*.svg
+
+# Generated archive inside the site folder
+/site/index.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
