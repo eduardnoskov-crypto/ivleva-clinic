@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://ivleva-clinic.ru/sitemap.xml
+Sitemap: https://eduardnoskov-crypto.github.io/ivleva-clinic/sitemap.xml

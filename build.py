@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from pathlib import Path
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 PAGES = SRC / "pages"
 SITE = ROOT / "site"
+SITE_URL = os.environ.get("SITE_URL", "https://ivleva-clinic.ru").rstrip("/")
 
 
 def read(path: Path) -> str:
@@ -66,9 +68,9 @@ def build() -> None:
         out.write_text(html, encoding="utf-8")
         print(f"built {out.relative_to(ROOT)}")
 
-    # Простая карта сайта (без домена — замените при публикации)
+    # Домен можно переопределить: SITE_URL=https://example.com python build.py
     urls = "\n".join(
-        f"  <url><loc>https://ivleva-clinic.ru/{p.name}</loc></url>" for p in pages
+        f"  <url><loc>{SITE_URL}/{p.name}</loc></url>" for p in pages
     )
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -77,7 +79,7 @@ def build() -> None:
         encoding="utf-8",
     )
     (SITE / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\nSitemap: https://ivleva-clinic.ru/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n",
         encoding="utf-8",
     )
 

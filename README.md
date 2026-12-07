@@ -4,6 +4,9 @@
 Без сборщика и бэкенда: готовый сайт лежит в `site/`, открывается файлом
 `site/index.html`.
 
+Публичная версия на GitHub Pages:
+<https://eduardnoskov-crypto.github.io/ivleva-clinic/>
+
 ## Структура
 
 - `site/` — готовый сайт (HTML, CSS, JS, изображения, видео, шрифты).
