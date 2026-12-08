@@ -696,8 +696,9 @@
     gap: 8px 16px;
   }
 
-  .founder__sign-name {
-    font-size: 30px;
+  .founder__sign-logo {
+    width: 132px;
+    height: auto;
   }
 
   .gallery__item {

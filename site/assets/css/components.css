@@ -1136,11 +1136,10 @@
   margin-top: 26px;
 }
 
-.founder__sign-name {
-  font-family: var(--font-script);
-  font-size: 34px;
-  line-height: 1;
-  color: var(--brown);
+.founder__sign-logo {
+  display: block;
+  width: 150px;
+  height: auto;
 }
 
 .founder__sign-role {
@@ -2544,11 +2543,10 @@ body[data-page="privacy"] .floating-cta {
 }
 
 .about-story__sign {
+  display: block;
+  width: 160px;
+  height: auto;
   margin-top: 24px;
-  font-family: var(--font-script);
-  font-size: 38px;
-  line-height: 1;
-  color: var(--brown);
 }
 
 .values {
