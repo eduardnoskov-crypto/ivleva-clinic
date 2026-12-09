@@ -43,6 +43,7 @@ def build() -> None:
     footer = read(SRC / "partials" / "footer.html")
     modals = read(SRC / "partials" / "modals.html")
     cookie = read(SRC / "partials" / "cookie.html")
+    icons = read(SRC / "partials" / "icons.html")
 
     SITE.mkdir(parents=True, exist_ok=True)
 
@@ -58,6 +59,7 @@ def build() -> None:
             layout.replace("{{TITLE}}", title)
             .replace("{{DESC}}", desc)
             .replace("{{PAGE}}", page_id)
+            .replace("{{ICONS}}", icons)
             .replace("{{HEADER}}", header)
             .replace("{{FOOTER}}", footer)
             .replace("{{MODALS}}", modals)

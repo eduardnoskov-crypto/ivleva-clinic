@@ -2746,6 +2746,33 @@ body[data-page="privacy"] .floating-cta {
   color: var(--brown);
 }
 
+.contact-card__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  margin-top: 8px;
+}
+
+.contact-card .contact-card__social {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.contact-card .contact-card__social svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--brown);
+}
+
+.contact-card .contact-card__social:hover svg {
+  color: var(--brown-deep);
+}
+
 .contacts__map {
   position: relative;
   min-height: 420px;
