@@ -1,0 +1,812 @@
+/* ============================================================
+   ИВЛЕВА — clinic website interactions
+   Vanilla JS, no dependencies.
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ------------------------------------------------------------
+     Header
+     ------------------------------------------------------------ */
+  const header = $(".site-header");
+  const onScroll = () => {
+    if (!header) return;
+    header.classList.toggle("is-scrolled", window.scrollY > 12);
+    const progress = $("#read-progress");
+    if (progress) {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = h > 0 ? Math.min(100, (window.scrollY / h) * 100) + "%" : "0%";
+    }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* Active navigation item */
+  const currentPage = document.body.dataset.page;
+  if (currentPage) {
+    $$(".nav__link[data-page]").forEach((link) => {
+      if (link.dataset.page !== currentPage) return;
+      const item = link.closest(".nav__item");
+      if (item) item.classList.add("is-active");
+      link.setAttribute("aria-current", "page");
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Mobile navigation
+     ------------------------------------------------------------ */
+  const mobileNav = $("#mobile-nav");
+  const openMobile = () => {
+    if (!mobileNav) return;
+    mobileNav.classList.add("is-open");
+    document.body.classList.add("is-locked");
+    mobileNav.setAttribute("aria-hidden", "false");
+  };
+  const closeMobile = () => {
+    if (!mobileNav) return;
+    mobileNav.classList.remove("is-open");
+    document.body.classList.remove("is-locked");
+    mobileNav.setAttribute("aria-hidden", "true");
+  };
+  $$("[data-open-menu]").forEach((b) => b.addEventListener("click", openMobile));
+  $$("[data-close-menu]").forEach((b) => b.addEventListener("click", closeMobile));
+
+  /* Mobile submenu */
+  $$("[data-mobile-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.getAttribute("aria-controls"));
+      const expanded = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!expanded));
+      if (target) target.hidden = expanded;
+    });
+  });
+
+  /* ------------------------------------------------------------
+     Reveal on scroll
+     ------------------------------------------------------------ */
+  const revealEls = $$("[data-reveal]");
+  if (revealEls.length) {
+    if (prefersReduced || !("IntersectionObserver" in window)) {
+      revealEls.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+      );
+      revealEls.forEach((el) => io.observe(el));
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Smooth anchors with sticky header offset
+     ------------------------------------------------------------ */
+  $$('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const id = link.getAttribute("href");
+      if (!id || id === "#") return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      const top = target.getBoundingClientRect().top + window.scrollY - 92;
+      window.scrollTo({ top, behavior: prefersReduced ? "auto" : "smooth" });
+      closeMobile();
+    });
+  });
+
+  /* ------------------------------------------------------------
+     Hero parallax
+     ------------------------------------------------------------ */
+  const heroVisual = $(".hero__visual");
+  if (heroVisual && !prefersReduced && window.matchMedia("(pointer: fine)").matches) {
+    const hero = $(".hero");
+    hero.addEventListener("mousemove", (e) => {
+      const r = hero.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      heroVisual.style.transform = `translate3d(${x * -10}px, ${y * -8}px, 0)`;
+    });
+    hero.addEventListener("mouseleave", () => {
+      heroVisual.style.transform = "translate3d(0,0,0)";
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Concerns selector
+     ------------------------------------------------------------ */
+  const concernData = {
+    dull: {
+      tag: "Рекомендуем",
+      title: "Сияние и ровный тон",
+      text: "Когда кожа выглядит уставшей, ей не всегда нужны агрессивные процедуры. Часто достаточно вернуть ей кислород, влагу и свет — мягко и последовательно.",
+      list: ["Фототерапия Revixan Quatro", "Уход Sothys по типу кожи", "Домашний уход, который работает"],
+      meta: [
+        ["Формат", "20–30 минут"],
+        ["Курс", "5–10 процедур"],
+        ["Реабилитация", "нет"],
+      ],
+      price: "Стоимость — на консультации",
+      link: "revixan.html",
+      img: "assets/img/portrait-soft.jpg",
+    },
+    pigment: {
+      tag: "Аппаратная методика",
+      title: "Пигментация под контролем",
+      text: "Пятна не любят спешки. Мы сначала разбираемся, почему они появились, а затем подбираем протокол: BBL Hero работает с цветом и сосудами, уход — с барьером кожи.",
+      list: ["BBL Hero (Sciton, США)", "Защита от UV и видимого света", "Курс с интервалом 3–4 недели"],
+      meta: [
+        ["Формат", "30–40 минут"],
+        ["Курс", "3–5 процедур"],
+        ["Реабилитация", "1–2 дня"],
+      ],
+      price: "Стоимость — на консультации",
+      link: "bbl-hero.html",
+      img: "assets/img/portrait-close.jpg",
+    },
+    wrinkles: {
+      tag: "Комплексный подход",
+      title: "Возрастные изменения",
+      text: "Работаем не с отдельной морщиной, а с качеством кожи: плотность, упругость, hydration. Сочетаем аппаратные методики и инъекции только там, где это действительно нужно.",
+      list: ["Sylfirm X — плотность и овал", "Биоревитализация — качество кожи", "Ботулинотерапия — мимические морщины"],
+      meta: [
+        ["Формат", "40–60 минут"],
+        ["Курс", "3–4 процедуры"],
+        ["Реабилитация", "1–3 дня"],
+      ],
+      price: "от 22 500 ₽",
+      link: "sylfirm-x.html",
+      img: "assets/img/portrait-warm.jpg",
+    },
+    oval: {
+      tag: "Лифтинг",
+      title: "Овал и брыли",
+      text: "Гравитация не отменяется, но с ней можно договориться. Игольчатый RF запускает синтез коллагена в глубоких слоях — без операции и «натянутого» лица.",
+      list: ["Sylfirm X — лицо, шея, декольте", "Массаж лица как поддержка"],
+      meta: [
+        ["Формат", "40–60 минут"],
+        ["Курс", "3–4 процедуры"],
+        ["Реабилитация", "1–3 дня"],
+      ],
+      price: "от 38 000 ₽",
+      link: "sylfirm-x.html",
+      img: "assets/img/portrait-soft.jpg",
+    },
+    acne: {
+      tag: "Дерматокосметология",
+      title: "Акне и расширенные поры",
+      text: "Сначала снимаем воспаление, затем работаем с постакне и текстурой. Без обещаний «за один раз» — с понятным планом и домашней поддержкой.",
+      list: ["Revixan Quatro — синий свет", "Уходы с себорегуляцией", "Пилинги по показаниям"],
+      meta: [
+        ["Формат", "30–50 минут"],
+        ["Курс", "5–10 процедур"],
+        ["Реабилитация", "зависит от методики"],
+      ],
+      price: "Стоимость — на консультации",
+      link: "revixan.html",
+      img: "assets/img/treatment.jpg",
+    },
+    vessels: {
+      tag: "Сосуды",
+      title: "Купероз и покраснения",
+      text: "Сосудистая сетка требует деликатного протокола. BBL Hero точечно работает с гемоглобином, а Revixan помогает укрепить стенки капилляров.",
+      list: ["BBL Hero — сосудистые элементы", "Revixan Quatro — восстановление", "Уход без агрессивных кислот"],
+      meta: [
+        ["Формат", "30–40 минут"],
+        ["Курс", "3–5 процедур"],
+        ["Реабилитация", "1–2 дня"],
+      ],
+      price: "Стоимость — на консультации",
+      link: "bbl-hero.html",
+      img: "assets/img/portrait-close.jpg",
+    },
+    dry: {
+      tag: "Инъекции",
+      title: "Сухость и обезвоженность",
+      text: "Крем не всегда решает проблему, если нарушен барьер. Биоревитализация возвращает коже воду изнутри, а уход помогает удержать результат.",
+      list: ["Jalupro HMW, Profhilo, Plinest", "Мезотерапия NCTF 135 NA", "Уход Sothys для барьера"],
+      meta: [
+        ["Формат", "30–45 минут"],
+        ["Курс", "2–4 процедуры"],
+        ["Реабилитация", "1–2 дня"],
+      ],
+      price: "от 22 500 ₽",
+      link: "injections.html",
+      img: "assets/img/portrait-warm.jpg",
+    },
+  };
+
+  const concernButtons = $$(".concern-btn");
+  const concernPanel = $(".concern-panel");
+  if (concernButtons.length && concernPanel) {
+    const updateConcern = (key) => {
+      const data = concernData[key];
+      if (!data) return;
+      concernButtons.forEach((b) => b.classList.toggle("is-active", b.dataset.concern === key));
+      const img = $(".concern-panel__media img", concernPanel);
+      if (img) {
+        img.style.opacity = "0";
+        setTimeout(() => {
+          img.src = data.img;
+          img.alt = data.title;
+          img.style.opacity = "1";
+        }, 120);
+      }
+      const set = (sel, value) => {
+        const el = $(sel, concernPanel);
+        if (el) el.textContent = value;
+      };
+      set(".concern-panel__tag", data.tag);
+      set(".concern-panel__title", data.title);
+      set(".concern-panel__text", data.text);
+      set(".concern-panel__price", data.price);
+      const list = $(".concern-panel__list", concernPanel);
+      if (list) {
+        list.innerHTML = data.list
+          .map(
+            (item) =>
+              `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6 9 17l-5-5"/></svg>${item}</li>`
+          )
+          .join("");
+      }
+      const meta = $(".concern-panel__meta", concernPanel);
+      if (meta) {
+        meta.innerHTML = data.meta
+          .map(
+            ([label, value]) =>
+              `<div><strong>${label}</strong>${value}</div>`
+          )
+          .join("");
+      }
+      const link = $(".concern-panel__link", concernPanel);
+      if (link) link.href = data.link;
+      concernPanel.dataset.index = String(
+        concernButtons.findIndex((b) => b.dataset.concern === key) + 1
+      ).padStart(2, "0");
+    };
+
+    concernButtons.forEach((btn) => {
+      btn.addEventListener("click", () => updateConcern(btn.dataset.concern));
+    });
+    updateConcern("pigment");
+  }
+
+  /* ------------------------------------------------------------
+     Technology tabs
+     ------------------------------------------------------------ */
+  const techData = {
+    bbl: {
+      name: "BBL Hero",
+      country: "Sciton, США",
+      img: "assets/img/equipment-1.jpg",
+      alt: "Аппарат BBL Hero в клинике Ивлева",
+      desc: "Широкополосный свет нового поколения. Работает с пигментом, сосудами и качеством кожи — без инъекций и длительной реабилитации.",
+      bullets: [
+        "Пигментные пятна, веснушки, фотостарение",
+        "Сосудистые звёздочки и покраснения",
+        "Тусклый тон, расширенные поры, акне",
+      ],
+      price: "Курс 3–5 процедур",
+      note: "Стоимость — на консультации",
+      link: "bbl-hero.html",
+    },
+    sylfirm: {
+      name: "Sylfirm X",
+      country: "Корея",
+      img: "assets/img/equipment-2.jpg",
+      alt: "Аппарат Sylfirm X в клинике Ивлева",
+      desc: "Микроигольчатый RF с двумя режимами воздействия. Самый деликатный способ вернуть плотность кожи и улучшить овал.",
+      bullets: [
+        "Овал лица, брыли, второй подбородок",
+        "Поры, рубцы постакне, текстура",
+        "Пигментация, купероз, деликатные зоны",
+      ],
+      price: "38 000 ₽",
+      note: "лицо; курс 3–4 процедуры",
+      link: "sylfirm-x.html",
+    },
+    revixan: {
+      name: "Revixan Quatro",
+      country: "Россия",
+      img: "assets/img/treatment.jpg",
+      alt: "Фототерапия Revixan Quatro",
+      desc: "Четыре длины волны света: 400, 633, 660 и 850 нм. Мягко снимает воспаление, ускоряет восстановление и возвращает сияние.",
+      bullets: [
+        "Акне, воспаления, чувствительность",
+        "Тусклость, купероз, реабилитация",
+        "Процедура без боли и реабилитации",
+      ],
+      price: "Курс 5–10 процедур",
+      note: "Стоимость — на консультации",
+      link: "revixan.html",
+    },
+  };
+
+  const techTabs = $$(".tech-tab");
+  const techPanel = $(".tech-panel");
+  if (techTabs.length && techPanel) {
+    const updateTech = (key) => {
+      const data = techData[key];
+      if (!data) return;
+      techTabs.forEach((t) => t.classList.toggle("is-active", t.dataset.tech === key));
+      const img = $(".tech-panel__media img", techPanel);
+      if (img) {
+        img.style.opacity = "0";
+        setTimeout(() => {
+          img.src = data.img;
+          img.alt = data.alt;
+          img.style.opacity = "1";
+        }, 120);
+      }
+      const set = (sel, value) => {
+        const el = $(sel, techPanel);
+        if (el) el.textContent = value;
+      };
+      set(".tech-panel__name", data.name);
+      set(".tech-panel__country", data.country);
+      set(".tech-panel__desc", data.desc);
+      set(".tech-panel__price strong", data.price);
+      set(".tech-panel__price span", data.note);
+      const list = $(".tech-panel__list", techPanel);
+      if (list) {
+        list.innerHTML = data.bullets
+          .map(
+            (item) =>
+              `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 6 9 17l-5-5"/></svg>${item}</li>`
+          )
+          .join("");
+      }
+      const link = $(".tech-panel__link", techPanel);
+      if (link) link.href = data.link;
+      const label = $(".tech-panel__label", techPanel);
+      if (label) label.textContent = data.name;
+    };
+    techTabs.forEach((tab) => tab.addEventListener("click", () => updateTech(tab.dataset.tech)));
+    updateTech("sylfirm");
+  }
+
+  /* ------------------------------------------------------------
+     Gallery navigation
+     ------------------------------------------------------------ */
+  const gallery = $(".gallery");
+  if (gallery) {
+    $$("[data-gallery-prev]").forEach((btn) =>
+      btn.addEventListener("click", () => gallery.scrollBy({ left: -360, behavior: "smooth" }))
+    );
+    $$("[data-gallery-next]").forEach((btn) =>
+      btn.addEventListener("click", () => gallery.scrollBy({ left: 360, behavior: "smooth" }))
+    );
+  }
+
+  /* ------------------------------------------------------------
+     FAQ
+     ------------------------------------------------------------ */
+  $$(".faq-item").forEach((item) => {
+    const btn = $(".faq-item__btn", item);
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const isOpen = item.classList.contains("is-open");
+      $$(".faq-item").forEach((other) => {
+        other.classList.remove("is-open");
+        const b = $(".faq-item__btn", other);
+        if (b) b.setAttribute("aria-expanded", "false");
+      });
+      if (!isOpen) {
+        item.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------
+     Modal helpers
+     ------------------------------------------------------------ */
+  let lastFocused = null;
+
+  const openModal = (modal) => {
+    if (!modal) return;
+    lastFocused = document.activeElement;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("is-locked");
+    const focusable = $("input, select, textarea, button, a", modal);
+    if (focusable) setTimeout(() => focusable.focus(), 180);
+  };
+
+  const closeModal = (modal) => {
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("is-locked");
+    if (lastFocused) lastFocused.focus();
+  };
+
+  $$("[data-close-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => closeModal(btn.closest(".modal")));
+  });
+
+  $$(".modal").forEach((modal) => {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(modal);
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      $$(".modal.is-open").forEach(closeModal);
+      closeMobile();
+    }
+  });
+
+  /* ------------------------------------------------------------
+     Booking modal
+     ------------------------------------------------------------ */
+  const bookingModal = $("#booking-modal");
+  const bookingService = $("#booking-service");
+  $$("[data-open-booking]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (bookingModal) {
+        const service = btn.dataset.service;
+        if (service && bookingService) {
+          const option = Array.from(bookingService.options).find((o) => o.value === service);
+          if (option) bookingService.value = service;
+        }
+        openModal(bookingModal);
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------
+     Quiz
+     ------------------------------------------------------------ */
+  const quizModal = $("#quiz-modal");
+  const quizState = { zone: "", concern: "", age: "" };
+  const quizSteps = $$(".quiz__step");
+  const quizDots = $$(".quiz__dot");
+  const quizResult = $(".quiz__result");
+  let quizIndex = 0;
+
+  const showQuizStep = (index) => {
+    quizSteps.forEach((s, i) => s.classList.toggle("is-active", i === index));
+    quizDots.forEach((d, i) => {
+      d.classList.toggle("is-done", i < index);
+      d.classList.toggle("is-active", i === index);
+    });
+    quizIndex = index;
+  };
+
+  const quizRecommend = () => {
+    const { zone, concern, age } = quizState;
+    let result = {
+      title: "Консультация врача-косметолога",
+      text: "Начнём с диагностики и разговора о ваших задачах. Это самый честный способ подобрать процедуру.",
+      price: "3 000 ₽",
+      link: "services.html",
+      service: "Первичный приём врача-косметолога",
+      meta: [
+        ["Формат", "40–60 минут"],
+        ["Дальше", "план процедур"],
+      ],
+    };
+
+    if (concern === "pigment" || concern === "vessels") {
+      result = {
+        title: "BBL Hero — фотоомоложение",
+        text: "Широкополосный свет работает с пигментом и сосудами. Курс подбирается после осмотра кожи.",
+        price: "по запросу",
+        link: "bbl-hero.html",
+        service: "BBL Hero",
+        meta: [
+          ["Формат", "30–40 минут"],
+          ["Курс", "3–5 процедур"],
+        ],
+      };
+    } else if (concern === "acne" || concern === "dull") {
+      result = {
+        title: "Revixan Quatro + уход",
+        text: "Фототерапия снимает воспаление и возвращает сияние, уход закрепляет результат и восстанавливает барьер.",
+        price: "по запросу",
+        link: "revixan.html",
+        service: "Revixan Quatro",
+        meta: [
+          ["Формат", "20–30 минут"],
+          ["Курс", "5–10 процедур"],
+        ],
+      };
+    } else if (concern === "oval" || concern === "wrinkles" || age === "45+") {
+      result = {
+        title: "Sylfirm X — игольчатый RF",
+        text: "Плотность кожи, овал и текстура. Деликатный протокол с реабилитацией 1–3 дня.",
+        price: "38 000 ₽",
+        link: "sylfirm-x.html",
+        service: "Sylfirm X",
+        meta: [
+          ["Формат", "40–60 минут"],
+          ["Курс", "3–4 процедуры"],
+        ],
+      };
+    } else if (concern === "dry") {
+      result = {
+        title: "Биоревитализация",
+        text: "Возвращаем коже воду изнутри. Препарат подбираем по состоянию кожи и задаче.",
+        price: "от 22 500 ₽",
+        link: "injections.html",
+        service: "Биоревитализация",
+        meta: [
+          ["Формат", "30–45 минут"],
+          ["Курс", "2–4 процедуры"],
+        ],
+      };
+    }
+
+    const card = $(".quiz-result__card");
+    if (card) {
+      card.innerHTML = `
+        <span class="tag tag--brown">Ваш следующий шаг</span>
+        <h3>${result.title}</h3>
+        <p>${result.text}</p>
+        <div class="quiz-result__meta">
+          ${result.meta.map(([k, v]) => `<div><strong>${k}</strong>${v}</div>`).join("")}
+        </div>
+      `;
+    }
+    const actions = $(".quiz-result__actions");
+    if (actions) {
+      actions.innerHTML = `
+        <a class="btn btn--sm" href="${result.link}">Подробнее <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <button class="btn btn--ghost btn--sm" type="button" data-open-booking data-service="${result.service}">Записаться</button>
+      `;
+      const bookBtn = $("[data-open-booking]", actions);
+      if (bookBtn) {
+        bookBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          closeModal(quizModal);
+          if (bookingService) {
+            const option = Array.from(bookingService.options).find((o) => o.value === result.service);
+            if (option) bookingService.value = result.service;
+          }
+          openModal(bookingModal);
+        });
+      }
+    }
+    if (quizResult) quizResult.classList.add("is-active");
+    quizSteps.forEach((s) => s.classList.remove("is-active"));
+    quizDots.forEach((d) => d.classList.remove("is-active"));
+  };
+
+  $$("[data-open-quiz]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!quizModal) return;
+      quizState.zone = "";
+      quizState.concern = "";
+      quizState.age = "";
+      $$(".quiz-option").forEach((o) => o.classList.remove("is-selected"));
+      if (quizResult) quizResult.classList.remove("is-active");
+      showQuizStep(0);
+      openModal(quizModal);
+    });
+  });
+
+  $$(".quiz-option").forEach((option) => {
+    option.addEventListener("click", () => {
+      const step = option.closest(".quiz__step");
+      const key = step.dataset.key;
+      quizState[key] = option.dataset.value;
+      $$(".quiz-option", step).forEach((o) => o.classList.remove("is-selected"));
+      option.classList.add("is-selected");
+      setTimeout(() => {
+        if (quizIndex < quizSteps.length - 1) showQuizStep(quizIndex + 1);
+        else quizRecommend();
+      }, 220);
+    });
+  });
+
+  $$("[data-quiz-back]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      if (quizResult && quizResult.classList.contains("is-active")) {
+        quizResult.classList.remove("is-active");
+        showQuizStep(quizSteps.length - 1);
+      } else if (quizIndex > 0) {
+        showQuizStep(quizIndex - 1);
+      }
+    })
+  );
+
+  $$("[data-quiz-reset]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      quizState.zone = "";
+      quizState.concern = "";
+      quizState.age = "";
+      $$(".quiz-option").forEach((o) => o.classList.remove("is-selected"));
+      if (quizResult) quizResult.classList.remove("is-active");
+      showQuizStep(0);
+    })
+  );
+
+  /* ------------------------------------------------------------
+     Forms
+     ------------------------------------------------------------ */
+  const phoneMask = (value) => {
+    const digits = value.replace(/\D/g, "").replace(/^8/, "7").replace(/^([^7])/, "7$1");
+    const d = digits.slice(0, 11);
+    let out = "+7";
+    if (d.length > 1) out += " (" + d.slice(1, 4);
+    if (d.length >= 4) out += ") " + d.slice(4, 7);
+    if (d.length >= 7) out += "-" + d.slice(7, 9);
+    if (d.length >= 9) out += "-" + d.slice(9, 11);
+    return out;
+  };
+
+  $$('input[type="tel"]').forEach((input) => {
+    input.addEventListener("input", () => {
+      input.value = phoneMask(input.value);
+    });
+  });
+
+  const submitForm = (form) => {
+    const success = $(".form-success", form.parentElement) || $(".form-success", form);
+    const endpoint = window.IVLEVA_FORM_ENDPOINT;
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    const showSuccess = () => {
+      form.style.display = "none";
+      if (success) success.classList.add("is-visible");
+      form.reset();
+    };
+
+    if (endpoint) {
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+        .then((r) => {
+          if (!r.ok) throw new Error("Request failed");
+          showSuccess();
+        })
+        .catch(() => {
+          alert("Не удалось отправить заявку. Пожалуйста, позвоните нам: +7 (351) 216-35-15");
+        });
+    } else {
+      showSuccess();
+    }
+  };
+
+  $$("form[data-form]").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const phone = $('input[type="tel"]', form);
+      const name = $('input[name="name"]', form);
+      if (name && !name.value.trim()) {
+        name.focus();
+        return;
+      }
+      if (phone && phone.value.replace(/\D/g, "").length < 11) {
+        phone.focus();
+        phone.style.borderColor = "#b44";
+        setTimeout(() => (phone.style.borderColor = ""), 1800);
+        return;
+      }
+      const consent = $('input[name="consent"]', form);
+      if (consent && !consent.checked) {
+        consent.focus();
+        return;
+      }
+      submitForm(form);
+    });
+  });
+
+  /* ------------------------------------------------------------
+     Catalog filters
+     ------------------------------------------------------------ */
+  const catalogGrid = $(".catalog__grid");
+  if (catalogGrid) {
+    const chips = $$(".catalog__toolbar .chip");
+    const cards = $$(".service-card", catalogGrid);
+    const count = $(".catalog__count");
+    const empty = $(".catalog__empty");
+
+    const filter = (value) => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const show = value === "all" || card.dataset.category === value;
+        card.style.display = show ? "" : "none";
+        if (show) visible++;
+      });
+      if (count) count.textContent = `Показано ${visible} из ${cards.length}`;
+      if (empty) empty.classList.toggle("is-visible", visible === 0);
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("is-active"));
+        chip.classList.add("is-active");
+        filter(chip.dataset.filter);
+      });
+    });
+    filter("all");
+  }
+
+  /* ------------------------------------------------------------
+     Price search
+     ------------------------------------------------------------ */
+  const priceSearch = $("#price-search");
+  if (priceSearch) {
+    const groups = $$(".price-group");
+    const empty = $(".prices__empty");
+    priceSearch.addEventListener("input", () => {
+      const q = priceSearch.value.trim().toLowerCase();
+      let any = false;
+      groups.forEach((group) => {
+        let visible = 0;
+        $$(".price-table__row", group).forEach((row) => {
+          const show = !q || row.textContent.toLowerCase().includes(q);
+          row.classList.toggle("is-hidden", !show);
+          if (show) visible++;
+        });
+        group.style.display = visible ? "" : "none";
+        if (visible) any = true;
+      });
+      if (empty) empty.classList.toggle("is-visible", !any);
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Cookie banner
+     ------------------------------------------------------------ */
+  const cookie = $("#cookie");
+  if (cookie) {
+    const key = "ivleva_cookie_ok";
+    if (!localStorage.getItem(key)) {
+      setTimeout(() => cookie.classList.add("is-visible"), 1400);
+    }
+    $$("[data-cookie-accept]", cookie).forEach((btn) =>
+      btn.addEventListener("click", () => {
+        localStorage.setItem(key, "1");
+        cookie.classList.remove("is-visible");
+      })
+    );
+    $$("[data-cookie-close]", cookie).forEach((btn) =>
+      btn.addEventListener("click", () => cookie.classList.remove("is-visible"))
+    );
+  }
+
+  /* ------------------------------------------------------------
+     Video: play only when visible
+     ------------------------------------------------------------ */
+  const videos = $$("video[data-autoplay]");
+  if (videos.length && "IntersectionObserver" in window) {
+    const vio = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target;
+          if (entry.isIntersecting) {
+            const p = video.play();
+            if (p && p.catch) p.catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    videos.forEach((v) => vio.observe(v));
+  }
+
+  /* ------------------------------------------------------------
+     Current year
+     ------------------------------------------------------------ */
+  $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+})();
