@@ -1558,6 +1558,7 @@ blockquote {
 .cookie p {
   font-size: 11px;
   line-height: 1.5;
+  color: rgba(247, 241, 233, 0.86);
 }
 
 .cookie a {

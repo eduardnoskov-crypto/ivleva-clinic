@@ -770,7 +770,12 @@
   if (cookie) {
     const key = "ivleva_cookie_ok";
     if (!localStorage.getItem(key)) {
-      setTimeout(() => cookie.classList.add("is-visible"), 1400);
+      const showCookie = () => cookie.classList.add("is-visible");
+      if (window.matchMedia("(max-width: 920px)").matches) {
+        showCookie();
+      } else {
+        setTimeout(showCookie, 1400);
+      }
     }
     $$("[data-cookie-accept]", cookie).forEach((btn) =>
       btn.addEventListener("click", () => {

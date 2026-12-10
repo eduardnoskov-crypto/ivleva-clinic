@@ -132,7 +132,19 @@
   }
 
   .cookie {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    margin: 12px 14px 0;
+    display: none;
+    transform: none;
+    z-index: 1;
+  }
+
+  .cookie.is-visible {
+    display: flex;
+    transform: none;
   }
 
   .hero {
