@@ -768,18 +768,23 @@
      ------------------------------------------------------------ */
   const cookie = $("#cookie");
   if (cookie) {
-    const key = "ivleva_cookie_ok";
-    if (!localStorage.getItem(key)) {
-      const showCookie = () => cookie.classList.add("is-visible");
-      if (window.matchMedia("(max-width: 920px)").matches) {
-        showCookie();
-      } else {
-        setTimeout(showCookie, 1400);
-      }
+    const key = "ivleva_cookie_ok_v2";
+    let cookieAccepted = false;
+    try {
+      cookieAccepted = localStorage.getItem(key) === "1";
+    } catch (error) {
+      cookieAccepted = false;
+    }
+    if (!cookieAccepted) {
+      cookie.classList.add("is-visible");
     }
     $$("[data-cookie-accept]", cookie).forEach((btn) =>
       btn.addEventListener("click", () => {
-        localStorage.setItem(key, "1");
+        try {
+          localStorage.setItem(key, "1");
+        } catch (error) {
+          /* storage может быть недоступен в приватном режиме */
+        }
         cookie.classList.remove("is-visible");
       })
     );
