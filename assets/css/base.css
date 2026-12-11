@@ -207,6 +207,14 @@ em,
   letter-spacing: -0.035em;
 }
 
+h1 em,
+h2 em,
+h3 em,
+h4 em,
+.display em {
+  font-family: var(--font-heading);
+}
+
 blockquote {
   font-family: var(--font-mono);
   font-style: normal;
