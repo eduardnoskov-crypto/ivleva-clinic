@@ -116,7 +116,7 @@
 
 .equipment-mini h3 {
   margin: 0 0 7px;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 25px;
   font-weight: 500;
   line-height: 1.05;
@@ -215,7 +215,7 @@
 
 .equipment-card__body h2 {
   margin: 9px 0 10px;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 34px;
   font-weight: 500;
   line-height: 1.02;
@@ -283,7 +283,7 @@
 
 .equipment-principle h3 {
   margin: 16px 0 8px;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 25px;
   font-weight: 500;
   line-height: 1.05;
