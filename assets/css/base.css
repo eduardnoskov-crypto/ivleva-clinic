@@ -30,6 +30,7 @@
   --container: 1320px;
   --header-h: 84px;
   --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --font-heading: "Montserrat", "Manrope", Arial, Helvetica, sans-serif;
   --font-sans: "Manrope", Arial, Helvetica, sans-serif;
   --font-script: "Marck Script", "Segoe Script", cursive;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "Courier New", monospace;
@@ -175,10 +176,10 @@ h2,
 h3,
 h4,
 .display {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
 h1 {
@@ -874,7 +875,7 @@ blockquote {
 }
 
 .mega__feature h4 {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 26px;
   line-height: 1;
   margin: 10px 0 8px;
