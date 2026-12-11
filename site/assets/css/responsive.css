@@ -43,6 +43,10 @@
     display: flex;
   }
 
+  .header__map {
+    display: inline-flex;
+  }
+
   .hero__grid {
     grid-template-columns: 1fr;
     min-height: inherit;

@@ -781,6 +781,36 @@ blockquote {
   opacity: 0.6;
 }
 
+.nav__item--contacts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav__map {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+
+.nav__map svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.nav__map:hover {
+  border-color: var(--brown);
+  background: var(--cream);
+  transform: translateY(-1px);
+}
+
 /* Mega menu */
 .mega {
   position: absolute;
@@ -926,6 +956,30 @@ blockquote {
 
 .header__phone:hover {
   color: var(--brown);
+}
+
+.header__map {
+  display: none;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: border-color 0.25s var(--ease), background 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+
+.header__map svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.header__map:hover {
+  border-color: var(--brown);
+  background: var(--cream);
+  transform: translateY(-1px);
 }
 
 .burger {
