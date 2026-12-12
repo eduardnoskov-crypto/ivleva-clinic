@@ -1192,6 +1192,65 @@
   color: var(--brown);
 }
 
+/* ---------- Team ---------- */
+
+.team__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--white);
+}
+
+.team-card--feature {
+  background: var(--cream);
+}
+
+.team-card__tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brown);
+}
+
+.team-card h3 {
+  margin: 10px 0 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.team-card p {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.team-card .link-arrow {
+  margin-top: auto;
+}
+
+@media (max-width: 768px) {
+  .team__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .team-card {
+    padding: 24px;
+  }
+}
+
 /* ---------- Atmosphere gallery ---------- */
 
 .atmosphere {
