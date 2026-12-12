@@ -25,15 +25,27 @@
     if (modalText) modalText.textContent = post.text || "";
     if (modalGallery) {
       modalGallery.replaceChildren();
-      const images = Array.isArray(post.images) ? post.images : [];
-      images.forEach((src) => {
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = "Фотография из публикации клиники Ивлева";
-        img.loading = "lazy";
-        img.decoding = "async";
-        modalGallery.appendChild(img);
-      });
+      modalGallery.classList.toggle("vk-post-modal__gallery--video", Boolean(post.video_embed));
+      if (post.video_embed) {
+        const frame = document.createElement("iframe");
+        frame.className = "vk-post-modal__video";
+        frame.src = `${post.video_embed}${post.video_embed.includes("?") ? "&" : "?"}autoplay=1`;
+        frame.title = "Видео из публикации клиники Ивлева";
+        frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+        frame.allowFullscreen = true;
+        frame.loading = "lazy";
+        modalGallery.appendChild(frame);
+      } else {
+        const images = Array.isArray(post.images) ? post.images : [];
+        images.forEach((src) => {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = "Фотография из публикации клиники Ивлева";
+          img.loading = "lazy";
+          img.decoding = "async";
+          modalGallery.appendChild(img);
+        });
+      }
     }
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
@@ -64,8 +76,15 @@
 
     const tag = document.createElement("span");
     tag.className = "journal-card__cat";
-    tag.textContent = "ВКонтакте";
+    tag.textContent = post.is_video || post.video_embed ? "Видео" : "ВКонтакте";
     media.appendChild(tag);
+
+    if (post.is_video || post.video_embed) {
+      const play = document.createElement("span");
+      play.className = "vk-post__play";
+      play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>';
+      media.appendChild(play);
+    }
 
     if (Array.isArray(post.images) && post.images.length > 1) {
       const count = document.createElement("span");
@@ -91,7 +110,7 @@
     const date = document.createElement("span");
     date.textContent = post.date_label || "ВКонтакте";
     const label = document.createElement("span");
-    label.textContent = "пост";
+    label.textContent = post.is_video || post.video_embed ? "видео" : "пост";
     meta.append(date, label);
 
     const text = document.createElement("p");
@@ -122,7 +141,7 @@
       return response.json();
     })
     .then((data) => {
-      const posts = Array.isArray(data.posts) ? data.posts.slice(0, 9) : [];
+      const posts = Array.isArray(data.posts) ? data.posts : [];
       if (!posts.length) {
         setStatus("Пока нет публикаций для показа.");
         return;

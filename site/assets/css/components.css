@@ -1664,6 +1664,29 @@ button.vk-post__open {
   backdrop-filter: blur(6px);
 }
 
+.vk-post__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(252, 250, 247, 0.92);
+  color: var(--ink);
+  box-shadow: 0 8px 24px -12px rgba(36, 26, 20, 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.vk-post__play svg {
+  width: 19px;
+  height: 19px;
+  margin-left: 2px;
+}
+
 .vk-post__text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1740,6 +1763,25 @@ button.vk-post__open {
   grid-column: 1 / -1;
   max-height: 70vh;
   object-fit: contain;
+}
+
+.vk-post-modal__gallery--video {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.vk-post-modal__video {
+  display: block;
+  width: min(100%, 380px);
+  max-height: 72vh;
+  aspect-ratio: 9 / 16;
+  border: 0;
+  border-radius: 16px;
+  background: #000;
+}
+
+.vk-post-modal__gallery--video .vk-post-modal__video {
+  grid-column: 1 / -1;
 }
 
 .vk-post-modal__source {
