@@ -615,6 +615,10 @@
     padding: 13px 0;
   }
 
+  :root {
+    --marquee-h: 51px;
+  }
+
   .marquee__item {
     font-size: 14px;
     gap: 28px;
@@ -1063,7 +1067,7 @@
     display: flex;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--marquee-h);
     flex-direction: row;
     justify-content: center;
     gap: 10px;
@@ -1102,12 +1106,12 @@
   }
 
   body {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(76px + var(--marquee-h) + env(safe-area-inset-bottom));
   }
 
   body[data-page="journal"],
   body[data-page="privacy"] {
-    padding-bottom: 0;
+    padding-bottom: calc(var(--marquee-h) + env(safe-area-inset-bottom));
   }
 }
 
