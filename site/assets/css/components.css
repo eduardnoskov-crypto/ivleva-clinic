@@ -1580,6 +1580,131 @@
   margin-top: 14px;
 }
 
+/* ---------- VK feed ---------- */
+
+.vk-feed {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.vk-feed__status {
+  grid-column: 1 / -1;
+  padding: 34px 24px;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.vk-feed__status a {
+  color: var(--brown);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.vk-post .journal-card__body {
+  flex: 1;
+}
+
+.vk-post__media {
+  display: block;
+}
+
+.vk-post__media--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, var(--ink), var(--brown-deep));
+  color: var(--cream);
+}
+
+.vk-post__media--empty span {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vk-post__count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(36, 26, 20, 0.68);
+  color: var(--cream);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.vk-post__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.vk-post__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.vk-post__footer .link-arrow {
+  margin-top: 0;
+  font-size: 10px;
+}
+
+.vk-feed__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-light);
+}
+
+.vk-feed__footer .link-arrow {
+  margin-top: 0;
+}
+
+@media (max-width: 1080px) {
+  .vk-feed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .vk-feed {
+    grid-template-columns: 1fr;
+  }
+
+  .vk-feed__footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 /* ---------- FAQ ---------- */
 
 .faq {
