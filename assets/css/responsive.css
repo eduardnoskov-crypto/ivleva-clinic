@@ -455,21 +455,9 @@
   }
 }
 
-@media (max-width: 359px) {
-  .site-header .brand,
-  .mobile-nav__head .brand {
-    gap: 10px;
-  }
-
-  .site-header .brand__sub,
-  .mobile-nav__head .brand__sub {
-    letter-spacing: 0.2em;
-  }
-}
-
 @media (max-width: 720px) {
   :root {
-    --header-h: 78px;
+    --header-h: 92px;
   }
 
   .container,
@@ -481,20 +469,34 @@
     display: none;
   }
 
+  .site-header .brand,
+  .mobile-nav__head .brand {
+    gap: 8px;
+  }
+
   .site-header .brand__mark,
   .mobile-nav__head .brand__mark {
-    width: 46px;
-    height: 36px;
+    width: 69px;
+    height: 54px;
   }
 
   .site-header .brand__word,
   .mobile-nav__head .brand__word {
-    height: 36px;
+    height: 54px;
   }
 
   .site-header .brand__sub,
   .mobile-nav__head .brand__sub {
-    font-size: 7px;
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+  }
+
+  .header__map {
+    display: none;
+  }
+
+  .mobile-nav__head {
+    padding: 0 14px;
   }
 
   .header__inner {
@@ -1080,6 +1082,30 @@
   body[data-page="journal"],
   body[data-page="privacy"] {
     padding-bottom: 0;
+  }
+}
+
+@media (max-width: 359px) {
+  .site-header .brand,
+  .mobile-nav__head .brand {
+    gap: 8px;
+  }
+
+  .site-header .brand__mark,
+  .mobile-nav__head .brand__mark {
+    width: 60px;
+    height: 48px;
+  }
+
+  .site-header .brand__word,
+  .mobile-nav__head .brand__word {
+    height: 48px;
+  }
+
+  .site-header .brand__sub,
+  .mobile-nav__head .brand__sub {
+    font-size: 9px;
+    letter-spacing: 0.18em;
   }
 }
 

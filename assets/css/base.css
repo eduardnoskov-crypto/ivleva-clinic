@@ -28,7 +28,7 @@
   --radius: 24px;
   --radius-lg: 34px;
   --container: 1320px;
-  --header-h: 84px;
+  --header-h: 100px;
   --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
   --font-heading: "Montserrat", "Manrope", Arial, Helvetica, sans-serif;
   --font-sans: "Manrope", Arial, Helvetica, sans-serif;
@@ -721,29 +721,29 @@ blockquote {
 
 .site-header .brand,
 .mobile-nav__head .brand {
-  gap: 14px;
+  gap: 18px;
 }
 
 .site-header .brand__mark,
 .mobile-nav__head .brand__mark {
-  width: 56px;
-  height: 44px;
+  width: 84px;
+  height: 66px;
 }
 
 .site-header .brand__text,
 .mobile-nav__head .brand__text {
-  gap: 3px;
+  gap: 4px;
 }
 
 .site-header .brand__word,
 .mobile-nav__head .brand__word {
-  height: 44px;
+  height: 66px;
 }
 
 .site-header .brand__sub,
 .mobile-nav__head .brand__sub {
-  font-size: 8px;
-  letter-spacing: 0.32em;
+  font-size: 12px;
+  letter-spacing: 0.28em;
 }
 
 .brand--light .brand__word {
