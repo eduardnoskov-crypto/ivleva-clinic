@@ -628,6 +628,7 @@ blockquote {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
 }
 
 .topbar__item svg {
