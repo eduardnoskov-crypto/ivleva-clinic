@@ -315,6 +315,21 @@
       note: "лицо; курс 3–4 процедуры",
       link: "sylfirm-x.html",
     },
+    hydratouch: {
+      name: "HydraTouch H2",
+      country: "Eunsung Global, Корея",
+      img: "assets/img/hydratouch-hero.jpg",
+      alt: "Аппарат HydraTouch H2 в клинике Ивлева",
+      desc: "Водородный гидропилинг и ещё пять методик: очищение, дермабразия, миолифтинг, электропорация и охлаждающая маска.",
+      bullets: [
+        "Очищение пор, увлажнение, H₂-терапия",
+        "Тон, текстура, поры и комедоны",
+        "Лицо, шея, декольте, тело и кожа головы",
+      ],
+      price: "Курс 4–6 процедур",
+      note: "Стоимость — на консультации",
+      link: "hydratouch-h2.html",
+    },
     revixan: {
       name: "Revixan Quatro",
       country: "Россия",
