@@ -455,9 +455,21 @@
   }
 }
 
+@media (max-width: 359px) {
+  .site-header .brand,
+  .mobile-nav__head .brand {
+    gap: 10px;
+  }
+
+  .site-header .brand__sub,
+  .mobile-nav__head .brand__sub {
+    letter-spacing: 0.2em;
+  }
+}
+
 @media (max-width: 720px) {
   :root {
-    --header-h: 72px;
+    --header-h: 78px;
   }
 
   .container,
@@ -469,17 +481,20 @@
     display: none;
   }
 
-  .brand__mark {
-    width: 38px;
-    height: 30px;
+  .site-header .brand__mark,
+  .mobile-nav__head .brand__mark {
+    width: 46px;
+    height: 36px;
   }
 
-  .brand__word {
-    height: 28px;
+  .site-header .brand__word,
+  .mobile-nav__head .brand__word {
+    height: 36px;
   }
 
-  .brand__sub {
-    font-size: 6px;
+  .site-header .brand__sub,
+  .mobile-nav__head .brand__sub {
+    font-size: 7px;
   }
 
   .header__inner {
