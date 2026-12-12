@@ -661,16 +661,16 @@ blockquote {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(252, 250, 247, 0.58);
-  border-bottom: 1px solid rgba(36, 26, 20, 0.045);
-  backdrop-filter: blur(24px) saturate(1.15);
-  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  background: rgba(252, 250, 247, 0.1);
+  border-bottom: 1px solid rgba(36, 26, 20, 0.07);
+  backdrop-filter: blur(10px) brightness(1.08) saturate(1.05);
+  -webkit-backdrop-filter: blur(10px) brightness(1.08) saturate(1.05);
   transition: background 0.35s var(--ease), border-color 0.35s var(--ease),
     box-shadow 0.35s var(--ease);
 }
 
 .site-header.is-scrolled {
-  background: rgba(252, 250, 247, 0.82);
+  background: rgba(252, 250, 247, 0.1);
   border-color: var(--line-soft);
   box-shadow: 0 14px 40px -32px rgba(36, 26, 20, 0.4);
 }
@@ -746,6 +746,17 @@ blockquote {
   letter-spacing: 0.28em;
 }
 
+.site-header .brand__mark,
+.site-header .brand__word {
+  filter: drop-shadow(0 1px 5px rgba(252, 250, 247, 0.9))
+    drop-shadow(0 0 2px rgba(252, 250, 247, 0.55));
+}
+
+.site-header .brand__sub {
+  text-shadow: 0 1px 8px rgba(252, 250, 247, 0.95),
+    0 0 2px rgba(252, 250, 247, 0.8);
+}
+
 .brand--light .brand__word {
   color: var(--cream);
 }
@@ -775,6 +786,8 @@ blockquote {
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink);
+  text-shadow: 0 1px 8px rgba(252, 250, 247, 0.92),
+    0 0 2px rgba(252, 250, 247, 0.7);
   transition: color 0.3s var(--ease);
 }
 
@@ -971,6 +984,8 @@ blockquote {
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(252, 250, 247, 0.95),
+    0 0 2px rgba(252, 250, 247, 0.85);
 }
 
 .header__phone span {
@@ -978,7 +993,7 @@ blockquote {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted-light);
+  color: rgba(36, 26, 20, 0.62);
 }
 
 .header__phone:hover {
