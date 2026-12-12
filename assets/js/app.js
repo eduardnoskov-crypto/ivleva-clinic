@@ -799,21 +799,35 @@
   const priceSearch = $("#price-search");
   if (priceSearch) {
     const groups = $$(".price-group");
+    const sections = $$("[data-price-section]");
     const empty = $(".prices__empty");
+    const counter = $("[data-price-count]");
+    const initialCount = counter ? counter.textContent.trim() : "";
     priceSearch.addEventListener("input", () => {
       const q = priceSearch.value.trim().toLowerCase();
       let any = false;
+      let total = 0;
       groups.forEach((group) => {
+        const groupName = ($(".price-group__head h3", group)?.textContent || "").toLowerCase();
+        const groupMatch = !!q && groupName.includes(q);
         let visible = 0;
         $$(".price-table__row", group).forEach((row) => {
-          const show = !q || row.textContent.toLowerCase().includes(q);
+          const show = !q || groupMatch || row.textContent.toLowerCase().includes(q);
           row.classList.toggle("is-hidden", !show);
           if (show) visible++;
         });
         group.style.display = visible ? "" : "none";
-        if (visible) any = true;
+        if (visible) {
+          any = true;
+          total += visible;
+        }
+      });
+      sections.forEach((section) => {
+        const hasVisible = $$(".price-group", section).some((group) => group.style.display !== "none");
+        section.style.display = hasVisible ? "" : "none";
       });
       if (empty) empty.classList.toggle("is-visible", !any);
+      if (counter) counter.textContent = q ? `Найдено: ${total}` : initialCount;
     });
   }
 
