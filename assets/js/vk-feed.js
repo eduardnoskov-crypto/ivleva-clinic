@@ -2,26 +2,16 @@
   const feed = document.querySelector("[data-vk-feed]");
   if (!feed) return;
 
-  const source = "https://vk.ru/id463800093";
-  const updated = document.querySelector("[data-vk-updated]");
   const modal = document.querySelector("#vk-post-modal");
   const modalDate = modal?.querySelector("[data-vk-post-date]");
   const modalText = modal?.querySelector("[data-vk-post-text]");
   const modalGallery = modal?.querySelector("[data-vk-post-gallery]");
 
-  const setStatus = (text, withLink = false) => {
+  const setStatus = (text) => {
     feed.innerHTML = "";
     const box = document.createElement("div");
     box.className = "vk-feed__status";
-    box.append(document.createTextNode(text));
-    if (withLink) {
-      const link = document.createElement("a");
-      link.href = source;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.textContent = " Открыть профиль во ВКонтакте →";
-      box.appendChild(link);
-    }
+    box.textContent = text;
     feed.appendChild(box);
   };
 
@@ -134,18 +124,13 @@
     .then((data) => {
       const posts = Array.isArray(data.posts) ? data.posts.slice(0, 9) : [];
       if (!posts.length) {
-        setStatus("Пока нет публикаций для показа.", true);
+        setStatus("Пока нет публикаций для показа.");
         return;
       }
       feed.innerHTML = "";
       posts.forEach((post) => feed.appendChild(renderPost(post)));
-      if (updated) {
-        updated.textContent = data.updated_label
-          ? `Обновлено ${data.updated_label}`
-          : "Обновляется из ВКонтакте";
-      }
     })
     .catch(() => {
-      setStatus("Не удалось загрузить публикации из ВКонтакте.", true);
+      setStatus("Не удалось загрузить публикации из ВКонтакте.");
     });
 })();
