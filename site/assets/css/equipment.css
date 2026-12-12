@@ -179,6 +179,10 @@
   box-shadow: var(--shadow);
 }
 
+.equipment-card--wide {
+  grid-column: 1 / -1;
+}
+
 .equipment-card__media {
   position: relative;
   min-height: 230px;
