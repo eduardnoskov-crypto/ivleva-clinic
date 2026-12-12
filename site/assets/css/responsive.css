@@ -2,13 +2,27 @@
    ИВЛЕВА — responsive
    ============================================================ */
 
+@media (max-width: 1360px) {
+  .header__phone {
+    display: none;
+  }
+}
+
 @media (max-width: 1240px) {
   :root {
     --container: 1140px;
   }
 
   .nav {
-    gap: 20px;
+    display: none;
+  }
+
+  .burger {
+    display: flex;
+  }
+
+  .header__map {
+    display: inline-flex;
   }
 
   .header__phone {
