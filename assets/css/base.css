@@ -29,6 +29,7 @@
   --radius-lg: 34px;
   --container: 1320px;
   --header-h: 100px;
+  --marquee-h: 64px;
   --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
   --font-heading: "Montserrat", "Manrope", Arial, Helvetica, sans-serif;
   --font-sans: "Manrope", Arial, Helvetica, sans-serif;
@@ -56,6 +57,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  padding-bottom: var(--marquee-h);
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
