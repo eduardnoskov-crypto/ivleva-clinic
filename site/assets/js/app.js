@@ -99,11 +99,50 @@
       const target = document.querySelector(id);
       if (!target) return;
       e.preventDefault();
-      const top = target.getBoundingClientRect().top + window.scrollY - 92;
+      const headerOffset = (header ? header.getBoundingClientRect().height : 92) + 18;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
       window.scrollTo({ top, behavior: prefersReduced ? "auto" : "smooth" });
       closeMobile();
     });
   });
+
+  // Cross-page anchors can land before lazy images above them are loaded.
+  // Re-align the target after the page and fonts have settled.
+  const alignHash = () => {
+    if (!location.hash) return;
+    let target = null;
+    try {
+      target = document.querySelector(decodeURIComponent(location.hash));
+    } catch {
+      target = null;
+    }
+    if (!target) return;
+    const headerOffset = (header ? header.getBoundingClientRect().height : 92) + 18;
+    const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+  };
+
+  if (location.hash) {
+    let hashInteracted = false;
+    const markHashInteraction = () => {
+      hashInteracted = true;
+    };
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach((eventName) => {
+      window.addEventListener(eventName, markHashInteraction, {
+        passive: true,
+        once: true,
+      });
+    });
+    const alignHashIfIdle = () => {
+      if (!hashInteracted) alignHash();
+    };
+    window.addEventListener("load", () => {
+      alignHashIfIdle();
+      setTimeout(alignHashIfIdle, 300);
+      setTimeout(alignHashIfIdle, 900);
+      setTimeout(alignHashIfIdle, 2000);
+    });
+  }
 
   /* ------------------------------------------------------------
      Hero parallax
