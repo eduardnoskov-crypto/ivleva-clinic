@@ -8,6 +8,12 @@
   }
 }
 
+@media (max-width: 1000px) {
+  .topbar__hours {
+    display: none;
+  }
+}
+
 @media (max-width: 1240px) {
   :root {
     --container: 1140px;
@@ -26,6 +32,10 @@
   }
 
   .header__phone {
+    display: none;
+  }
+
+  .topbar__years {
     display: none;
   }
 
