@@ -16,6 +16,22 @@
   display: none;
 }
 
+@media (min-width: 1081px) {
+  body[data-page="index"] .hero {
+    margin-top: calc(-1 * var(--header-h));
+    padding-top: var(--header-h);
+    min-height: 0;
+  }
+
+  body[data-page="index"] .hero__grid {
+    min-height: calc(100svh - 38px - var(--header-h));
+  }
+
+  body[data-page="index"] .hero__visual {
+    top: calc(-1 * var(--header-h));
+  }
+}
+
 .hero__grid {
   position: relative;
   z-index: 1;
