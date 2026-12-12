@@ -565,6 +565,13 @@ blockquote {
   justify-content: center;
 }
 
+.btn__icon img {
+  width: 18px;
+  height: 18px;
+  display: block;
+  border-radius: 4px;
+}
+
 .tag {
   display: inline-flex;
   align-items: center;
@@ -772,7 +779,7 @@ blockquote {
 .nav {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: clamp(14px, 1.3vw, 28px);
 }
 
 .nav__item {
@@ -785,10 +792,11 @@ blockquote {
   align-items: center;
   gap: 6px;
   padding: 12px 0;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--ink);
   text-shadow: 0 1px 8px rgba(252, 250, 247, 0.92),
     0 0 2px rgba(252, 250, 247, 0.7);
@@ -843,10 +851,15 @@ blockquote {
     transform 0.25s var(--ease);
 }
 
-.nav__map svg {
+.nav__map svg,
+.nav__map img {
   width: 16px;
   height: 16px;
   display: block;
+}
+
+.nav__map img {
+  border-radius: 3px;
 }
 
 .nav__map:hover {
@@ -1088,10 +1101,15 @@ blockquote {
     transform 0.25s var(--ease);
 }
 
-.header__map svg {
+.header__map svg,
+.header__map img {
   width: 18px;
   height: 18px;
   display: block;
+}
+
+.header__map img {
+  border-radius: 3px;
 }
 
 .header__map:hover {
@@ -1215,10 +1233,16 @@ blockquote {
   gap: 10px;
 }
 
-.mobile-nav__contacts svg {
+.mobile-nav__contacts svg,
+.mobile-nav__contacts img {
   width: 16px;
   height: 16px;
+  flex: 0 0 auto;
   color: var(--brown);
+}
+
+.mobile-nav__contacts img {
+  border-radius: 3px;
 }
 
 .mobile-nav__cta {
@@ -1329,9 +1353,14 @@ blockquote {
     color 0.3s var(--ease);
 }
 
-.footer__social svg {
+.footer__social svg,
+.footer__social img {
   width: 16px;
   height: 16px;
+}
+
+.footer__social img {
+  border-radius: 3px;
 }
 
 .footer__social:hover {
