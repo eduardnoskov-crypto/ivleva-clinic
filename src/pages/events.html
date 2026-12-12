@@ -77,4 +77,19 @@
   </div>
 </section>
 
-<script src="assets/js/vk-feed.js?v=20261212d" defer></script>
+<div class="modal vk-post-modal" id="vk-post-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="vk-post-modal-title">
+  <div class="modal__card vk-post-modal__card">
+    <button class="modal__close" type="button" aria-label="Закрыть" data-close-modal>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="modal__head">
+      <span class="eyebrow" data-vk-post-date>ВКонтакте</span>
+      <h2 id="vk-post-modal-title">Публикация</h2>
+    </div>
+    <div class="vk-post-modal__text" data-vk-post-text></div>
+    <div class="vk-post-modal__gallery" data-vk-post-gallery></div>
+    <p class="vk-post-modal__source">Источник: ВКонтакте</p>
+  </div>
+</div>
+
+<script src="assets/js/vk-feed.js?v=20261212e" defer></script>

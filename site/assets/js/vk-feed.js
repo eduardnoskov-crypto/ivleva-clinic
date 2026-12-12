@@ -4,6 +4,10 @@
 
   const source = "https://vk.ru/id463800093";
   const updated = document.querySelector("[data-vk-updated]");
+  const modal = document.querySelector("#vk-post-modal");
+  const modalDate = modal?.querySelector("[data-vk-post-date]");
+  const modalText = modal?.querySelector("[data-vk-post-text]");
+  const modalGallery = modal?.querySelector("[data-vk-post-gallery]");
 
   const setStatus = (text, withLink = false) => {
     feed.innerHTML = "";
@@ -21,18 +25,37 @@
     feed.appendChild(box);
   };
 
-  const safePostUrl = (url) =>
-    typeof url === "string" && /^https:\/\/vk\.(ru|com)\/wall\d+_\d+/.test(url)
-      ? url
-      : source;
+  const openPost = (post) => {
+    if (!modal) return;
+    if (modalDate) {
+      modalDate.textContent = post.date_label
+        ? `ВКонтакте · ${post.date_label}`
+        : "ВКонтакте";
+    }
+    if (modalText) modalText.textContent = post.text || "";
+    if (modalGallery) {
+      modalGallery.replaceChildren();
+      const images = Array.isArray(post.images) ? post.images : [];
+      images.forEach((src) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Фотография из публикации клиники Ивлева";
+        img.loading = "lazy";
+        img.decoding = "async";
+        modalGallery.appendChild(img);
+      });
+    }
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("is-locked");
+    modal.querySelector(".modal__close")?.focus();
+  };
 
   const mediaFor = (post) => {
-    const href = safePostUrl(post.url);
-    const media = document.createElement("a");
+    const media = document.createElement("button");
+    media.type = "button";
     media.className = "journal-card__media vk-post__media";
-    media.href = href;
-    media.target = "_blank";
-    media.rel = "noopener";
+    media.setAttribute("aria-label", "Открыть публикацию");
 
     const image = Array.isArray(post.images) ? post.images[0] : "";
     if (image) {
@@ -61,6 +84,7 @@
       media.appendChild(count);
     }
 
+    media.addEventListener("click", () => openPost(post));
     return media;
   };
 
@@ -86,16 +110,15 @@
 
     const footer = document.createElement("div");
     footer.className = "vk-post__footer";
-    const open = document.createElement("a");
-    open.className = "link-arrow";
-    open.href = safePostUrl(post.url);
-    open.target = "_blank";
-    open.rel = "noopener";
-    open.textContent = "Открыть пост ";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "link-arrow vk-post__open";
+    open.textContent = "Читать пост ";
     const arrow = document.createElement("span");
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "→";
     open.appendChild(arrow);
+    open.addEventListener("click", () => openPost(post));
     footer.appendChild(open);
 
     body.append(meta, text, footer);
