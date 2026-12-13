@@ -422,6 +422,11 @@
       }
       const link = $(".tech-panel__link", techPanel);
       if (link) link.href = data.link;
+      const mediaLink = $(".tech-panel__media", techPanel);
+      if (mediaLink) {
+        mediaLink.href = data.link;
+        mediaLink.setAttribute("aria-label", `Подробнее о ${data.name}`);
+      }
       const label = $(".tech-panel__label", techPanel);
       if (label) label.textContent = data.name;
     };
