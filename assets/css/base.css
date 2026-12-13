@@ -196,6 +196,31 @@ h2 {
   font-size: clamp(2.4rem, 4.4vw, 4.4rem);
 }
 
+body[data-page] h1,
+body[data-page] h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body[data-page] h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+body[data-page] h1 em,
+body[data-page] h2 em,
+body[data-page] h3 em {
+  font-family: inherit;
+}
+
 h3 {
   font-size: clamp(1.6rem, 2.2vw, 2.2rem);
 }
