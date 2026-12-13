@@ -648,8 +648,8 @@
 
 .directions__grid {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .direction-card {
@@ -664,14 +664,6 @@
   color: var(--cream);
   background: var(--ink);
   isolation: isolate;
-}
-
-.direction-card:nth-child(2) {
-  margin-top: 42px;
-}
-
-.direction-card:nth-child(4) {
-  margin-top: 42px;
 }
 
 .direction-card__img {
@@ -742,8 +734,9 @@
 }
 
 .direction-card h3 {
-  font-size: clamp(2rem, 3vw, 2.8rem);
-  line-height: 0.95;
+  font-size: clamp(1.5rem, 1.9vw, 1.8rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
 }
 
 .direction-card p {
