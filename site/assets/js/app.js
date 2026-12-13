@@ -725,6 +725,71 @@
       form.reset();
     };
 
+    const maxChatUrl = window.IVLEVA_MAX_CHAT_URL || "https://max.ru/id7453354561_biz";
+
+    const showMaxHandoff = () => {
+      const lines = ["Заявка с сайта клиники «Ивлева»"];
+      if (data.name) lines.push(`Имя: ${data.name}`);
+      if (data.phone) lines.push(`Телефон: ${data.phone}`);
+      if (data.service) lines.push(`Услуга: ${data.service}`);
+      if (data.comment) lines.push(`Комментарий: ${data.comment}`);
+      const message = lines.join("\n");
+
+      // Open MAX while still inside the user gesture; clipboard is best-effort.
+      window.open(maxChatUrl, "_blank", "noopener");
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(message).catch(() => {});
+      }
+
+      if (success) {
+        const title = $("h3", success);
+        const description = $("p", success);
+        if (title) title.textContent = "Заявка подготовлена";
+        if (description) {
+          description.textContent =
+            "Откройте чат MAX, вставьте текст заявки и отправьте его администратору. Если текст не скопировался, используйте поле ниже.";
+        }
+
+        success.querySelector(".form-success__max")?.remove();
+        const handoff = document.createElement("div");
+        handoff.className = "form-success__max";
+
+        const link = document.createElement("a");
+        link.className = "btn btn--wide";
+        link.href = maxChatUrl;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "Открыть чат MAX";
+
+        const textarea = document.createElement("textarea");
+        textarea.readOnly = true;
+        textarea.value = message;
+        textarea.setAttribute("aria-label", "Текст заявки для отправки в MAX");
+
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "btn btn--ghost btn--wide";
+        copy.textContent = "Скопировать текст";
+        copy.addEventListener("click", () => {
+          textarea.select();
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(message).catch(() => {});
+          } else {
+            document.execCommand("copy");
+          }
+          copy.textContent = "Скопировано";
+          setTimeout(() => (copy.textContent = "Скопировать текст"), 1800);
+        });
+
+        handoff.append(link, textarea, copy);
+        success.appendChild(handoff);
+      }
+
+      form.style.display = "none";
+      if (success) success.classList.add("is-visible");
+      form.reset();
+    };
+
     if (endpoint) {
       fetch(endpoint, {
         method: "POST",
@@ -739,7 +804,7 @@
           alert("Не удалось отправить заявку. Пожалуйста, позвоните нам: +7 (351) 216-35-15");
         });
     } else {
-      showSuccess();
+      showMaxHandoff();
     }
   };
 

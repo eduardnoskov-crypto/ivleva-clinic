@@ -1653,6 +1653,31 @@ blockquote {
   color: var(--muted);
 }
 
+.form-success__max {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 360px);
+  margin: 20px auto 0;
+}
+
+.form-success__max textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.form-success__max .btn {
+  width: 100%;
+}
+
 /* ---------- Modal ---------- */
 
 .modal {
