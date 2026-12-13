@@ -553,9 +553,11 @@
 
 .concern-panel__media {
   position: relative;
+  display: block;
   border-radius: 18px;
   overflow: hidden;
   background: var(--sand);
+  color: inherit;
 }
 
 .concern-panel__media img {
@@ -858,10 +860,12 @@
 
 .tech-panel__media {
   position: relative;
+  display: block;
   height: clamp(360px, 42vw, 540px);
   border-radius: 220px 220px 22px 22px;
   overflow: hidden;
   background: var(--ink-soft);
+  color: inherit;
 }
 
 .tech-panel__media img {
@@ -2324,9 +2328,11 @@ body[data-page="privacy"] .floating-cta {
 
 .service-card__media {
   position: relative;
+  display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--sand);
+  color: inherit;
 }
 
 .service-card__media img {
