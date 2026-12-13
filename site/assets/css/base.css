@@ -901,6 +901,10 @@ blockquote {
   position: relative;
 }
 
+.nav__item--mega {
+  position: static;
+}
+
 .nav-dropdown {
   position: absolute;
   top: calc(100% + 18px);
