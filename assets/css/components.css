@@ -2300,6 +2300,112 @@ body[data-page="privacy"] .floating-cta {
   background: var(--cream);
 }
 
+.catalog-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 4vw, 60px);
+  margin-bottom: 28px;
+  padding: 8px 0 clamp(28px, 4vw, 42px);
+  border-bottom: 1px solid var(--line);
+}
+
+.catalog-intro__head h2 {
+  font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+}
+
+.catalog-intro__head p {
+  max-width: 420px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.catalog-intro__benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.catalog-intro__benefits li {
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.catalog-intro__benefits strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brown);
+}
+
+.catalog-intro__benefits span {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.catalog-intro__text {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.catalog-intro__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 22px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.catalog-intro__bottom p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.catalog-intro__bottom .btn {
+  flex: 0 0 auto;
+}
+
+.catalog-intro__note {
+  margin-top: 16px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-style: italic;
+  color: var(--brown);
+}
+
+@media (max-width: 1080px) {
+  .catalog-intro {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .catalog-intro__benefits {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-intro__bottom .btn {
+    width: 100%;
+  }
+}
+
 .catalog__toolbar {
   display: flex;
   flex-wrap: wrap;
