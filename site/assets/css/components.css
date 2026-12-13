@@ -23,6 +23,12 @@
     min-height: 0;
   }
 
+  body[data-page="index"] .hero h1 {
+    font-size: clamp(2.9rem, 5.2vw, 5.2rem);
+    line-height: 1.02;
+    letter-spacing: 0.06em;
+  }
+
   body[data-page="index"] .hero__grid {
     min-height: calc(100svh - 38px - var(--header-h));
   }
