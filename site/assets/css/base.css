@@ -1329,6 +1329,18 @@ blockquote {
   color: rgba(247, 241, 233, 0.6);
 }
 
+.footer__slogan {
+  max-width: 300px;
+  margin-top: 18px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
 .footer__col h5 {
   margin-bottom: 18px;
   font-family: var(--font-sans);
