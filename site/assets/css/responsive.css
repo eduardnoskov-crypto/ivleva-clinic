@@ -2,6 +2,20 @@
    ИВЛЕВА — responsive
    ============================================================ */
 
+@media (max-width: 1499px) {
+  .header__inner {
+    gap: 12px;
+  }
+
+  .nav {
+    gap: clamp(10px, 0.9vw, 14px);
+  }
+
+  .header__actions {
+    gap: 10px;
+  }
+}
+
 @media (max-width: 1360px) {
   .header__phone {
     display: none;
@@ -521,6 +535,26 @@
 
   .header__map {
     display: none;
+  }
+
+  .header__search {
+    width: 44px;
+    height: 44px;
+  }
+
+  .modal.search-modal {
+    align-items: flex-start;
+    padding: 76px 14px 14px;
+  }
+
+  .modal.search-modal .search-modal__card {
+    max-height: calc(100vh - 90px);
+    max-height: calc(100dvh - 90px);
+    padding: 20px 18px 18px;
+  }
+
+  .search-results {
+    max-height: 56vh;
   }
 
   .mobile-nav__head {
@@ -1119,7 +1153,15 @@
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 520px) {
+  .header__inner {
+    gap: 12px;
+  }
+
+  .header__actions {
+    gap: 8px;
+  }
+
   .site-header .brand,
   .mobile-nav__head .brand {
     gap: 8px;
@@ -1127,19 +1169,67 @@
 
   .site-header .brand__mark,
   .mobile-nav__head .brand__mark {
-    width: 60px;
-    height: 48px;
+    width: 52px;
+    height: 42px;
   }
 
   .site-header .brand__word,
   .mobile-nav__head .brand__word {
-    height: 48px;
+    height: 42px;
   }
 
   .site-header .brand__sub,
   .mobile-nav__head .brand__sub {
-    font-size: 9px;
-    letter-spacing: 0.18em;
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .header__search {
+    width: 40px;
+    height: 40px;
+  }
+
+  .burger {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 359px) {
+  .header__actions {
+    gap: 6px;
+  }
+
+  .site-header .brand,
+  .mobile-nav__head .brand {
+    gap: 8px;
+  }
+
+  .site-header .brand__mark,
+  .mobile-nav__head .brand__mark {
+    width: 48px;
+    height: 38px;
+  }
+
+  .site-header .brand__word,
+  .mobile-nav__head .brand__word {
+    height: 38px;
+  }
+
+  .site-header .brand__sub,
+  .mobile-nav__head .brand__sub {
+    font-size: 8px;
+    letter-spacing: 0.14em;
+  }
+
+  .header__search {
+    width: 36px;
+    height: 36px;
+  }
+
+  .burger {
+    width: 38px;
+    height: 38px;
   }
 }
 

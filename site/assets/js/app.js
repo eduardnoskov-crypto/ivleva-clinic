@@ -508,6 +508,173 @@
   });
 
   /* ------------------------------------------------------------
+     Site search
+     ------------------------------------------------------------ */
+  const searchModal = $("#search-modal");
+  if (searchModal) {
+    const searchInput = $("#site-search", searchModal);
+    const searchResults = $("[data-search-results]", searchModal);
+    const initialSearchMarkup = searchResults ? searchResults.innerHTML : "";
+    let searchIndex = null;
+    let searchLoading = null;
+    let searchFailed = false;
+
+    const normalizeSearch = (value) =>
+      String(value || "")
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const loadSearchIndex = () => {
+      if (searchIndex) return Promise.resolve(searchIndex);
+      if (searchLoading) return searchLoading;
+      searchFailed = false;
+      searchLoading = fetch("assets/data/search-index.json", { cache: "no-cache" })
+        .then((response) => {
+          if (!response.ok) throw new Error("search-index");
+          return response.json();
+        })
+        .then((data) => {
+          searchIndex = Array.isArray(data) ? data : [];
+          return searchIndex;
+        })
+        .catch(() => {
+          searchFailed = true;
+          searchIndex = [];
+          return searchIndex;
+        })
+        .finally(() => {
+          searchLoading = null;
+        });
+      return searchLoading;
+    };
+
+    const emptySearchMarkup = `
+      <div class="search-empty">
+        <span class="search-empty__mark" aria-hidden="true">✳</span>
+        <h3>Ничего не нашлось — и это не страшно</h3>
+        <p>Попробуйте другое слово: например, «Sylfirm», «чистка» или «цены». А если хотите, врач поможет выбрать процедуру на консультации.</p>
+        <a class="btn btn--sm" href="contacts.html">Записаться на консультацию</a>
+      </div>
+    `;
+
+    const failedSearchMarkup = `
+      <div class="search-empty">
+        <span class="search-empty__mark" aria-hidden="true">✳</span>
+        <h3>Поиск пока не отвечает</h3>
+        <p>Попробуйте обновить страницу или позвоните нам — администратор подскажет нужную процедуру и ответит на вопросы.</p>
+        <a class="btn btn--sm" href="tel:+73512163515">+7 (351) 216-35-15</a>
+      </div>
+    `;
+
+    const renderSearch = () => {
+      if (!searchResults || !searchInput) return;
+      const query = normalizeSearch(searchInput.value);
+      if (!query) {
+        searchResults.innerHTML = initialSearchMarkup;
+        return;
+      }
+      if (!searchIndex) {
+        searchResults.innerHTML = '<div class="search-status">Загружаем поиск…</div>';
+        loadSearchIndex().then(renderSearch);
+        return;
+      }
+
+      const tokens = query.split(" ").filter(Boolean);
+      const matches = [];
+      searchIndex.forEach((item) => {
+        const title = normalizeSearch(item.title);
+        const category = normalizeSearch(item.category);
+        const description = normalizeSearch(item.description);
+        const keywords = normalizeSearch(item.keywords);
+        const haystack = `${title} ${category} ${description} ${keywords}`;
+        if (!tokens.every((token) => haystack.includes(token))) return;
+
+        let score = 0;
+        if (title === query) score += 100;
+        else if (title.startsWith(query)) score += 60;
+        else if (title.includes(query)) score += 40;
+        tokens.forEach((token) => {
+          if (title.includes(token)) score += 10;
+          if (category.includes(token)) score += 4;
+          if (description.includes(token)) score += 2;
+        });
+        matches.push({ item, score });
+      });
+
+      if (!matches.length) {
+        searchResults.innerHTML = searchFailed ? failedSearchMarkup : emptySearchMarkup;
+        return;
+      }
+
+      matches.sort(
+        (a, b) =>
+          b.score - a.score ||
+          String(a.item.title).localeCompare(String(b.item.title), "ru")
+      );
+
+      const fragment = document.createDocumentFragment();
+      const meta = document.createElement("div");
+      meta.className = "search-results__meta";
+      meta.textContent = `Найдено: ${matches.length}`;
+      fragment.appendChild(meta);
+
+      matches.slice(0, 14).forEach(({ item }) => {
+        const link = document.createElement("a");
+        link.className = "search-result";
+        link.href = item.url;
+        const category = document.createElement("span");
+        category.className = "search-result__cat";
+        category.textContent = item.category || "Раздел";
+        const title = document.createElement("strong");
+        title.className = "search-result__title";
+        title.textContent = item.title || "";
+        const description = document.createElement("span");
+        description.className = "search-result__desc";
+        description.textContent = item.description || "";
+        link.append(category, title, description);
+        fragment.appendChild(link);
+      });
+
+      searchResults.innerHTML = "";
+      searchResults.appendChild(fragment);
+    };
+
+    const openSearch = () => {
+      openModal(searchModal);
+      setTimeout(() => searchInput?.focus(), 220);
+      if (!searchIndex) {
+        loadSearchIndex().then(renderSearch);
+      } else {
+        renderSearch();
+      }
+    };
+
+    $$("[data-open-search]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openSearch();
+      });
+    });
+
+    searchInput?.addEventListener("input", renderSearch);
+
+    searchResults?.addEventListener("click", (e) => {
+      const suggestion = e.target.closest("[data-search-query]");
+      if (suggestion && searchInput) {
+        searchInput.value = suggestion.dataset.searchQuery || "";
+        searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+        searchInput.focus();
+        return;
+      }
+      if (e.target.closest(".search-result")) {
+        closeModal(searchModal);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------
      Booking modal
      ------------------------------------------------------------ */
   const bookingModal = $("#booking-modal");
@@ -899,6 +1066,12 @@
       if (empty) empty.classList.toggle("is-visible", !any);
       if (counter) counter.textContent = q ? `Найдено: ${total}` : initialCount;
     });
+
+    const initialPriceQuery = new URLSearchParams(window.location.search).get("search");
+    if (initialPriceQuery) {
+      priceSearch.value = initialPriceQuery;
+      priceSearch.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   }
 
   /* ------------------------------------------------------------
