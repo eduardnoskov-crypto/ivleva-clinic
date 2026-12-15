@@ -23,11 +23,11 @@
     })();
   </script>
   <noscript><link rel="stylesheet" href="assets/fonts/fonts.css"></noscript>
-  <link rel="stylesheet" href="assets/css/base.css?v=20261213c">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261213c">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261213d">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261213d">
   <link rel="stylesheet" href="assets/css/pages.css?v=20261213c">
   <link rel="stylesheet" href="assets/css/equipment.css?v=20261213c">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=20261213c">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=20261213d">
 </head>
 <body data-page="privacy">
   <a class="skip-link" href="#main">РџРµСЂРµР№С‚Рё Рє СЃРѕРґРµСЂР¶Р°РЅРёСЋ</a>
@@ -156,6 +156,9 @@
     </nav>
 
     <div class="header__actions">
+      <button class="header__search" type="button" aria-label="Поиск по сайту" data-open-search>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
       <a class="header__phone" href="tel:+73512163515">
         <span>Запись по телефону</span>
         +7 (351) 216-35-15
@@ -721,6 +724,35 @@
   </div>
 </div>
 
+<div class="modal search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+  <div class="modal__card search-modal__card">
+    <button class="modal__close" type="button" aria-label="Закрыть поиск" data-close-modal>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="search-modal__head">
+      <span class="eyebrow">Поиск по сайту</span>
+      <h2 class="sr-only" id="search-modal-title">Поиск по сайту</h2>
+      <div class="search-form">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="site-search">Что найти на сайте</label>
+        <input id="site-search" type="search" placeholder="Sylfirm, чистка, цены…" autocomplete="off">
+      </div>
+    </div>
+    <div class="search-results" data-search-results aria-live="polite">
+      <div class="search-hint">
+        <p>Начните вводить название процедуры, раздела или вопроса.</p>
+        <span class="search-hint__label">Например</span>
+        <div class="search-suggestions">
+          <button class="search-suggestion" type="button" data-search-query="Sylfirm">Sylfirm</button>
+          <button class="search-suggestion" type="button" data-search-query="чистка">Чистка</button>
+          <button class="search-suggestion" type="button" data-search-query="цены">Цены</button>
+          <button class="search-suggestion" type="button" data-search-query="контакты">Контакты</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="floating-cta">
   <button class="floating-cta__btn" type="button" data-open-booking aria-label="Записаться">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg>
@@ -732,7 +764,7 @@
   </a>
 </div>
 
-  <script src="assets/js/app.js?v=20261213c" defer></script>
+  <script src="assets/js/app.js?v=20261213d" defer></script>
 </body>
 </html>
 
