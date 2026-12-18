@@ -427,8 +427,6 @@
         mediaLink.href = data.link;
         mediaLink.setAttribute("aria-label", `Подробнее о ${data.name}`);
       }
-      const label = $(".tech-panel__label", techPanel);
-      if (label) label.textContent = data.name;
     };
     techTabs.forEach((tab) => tab.addEventListener("click", () => updateTech(tab.dataset.tech)));
     updateTech("sylfirm");
