@@ -336,7 +336,7 @@
       ],
       price: "Стоимость — на консультации",
       link: "revixan.html",
-      img: "assets/img/treatment.jpg",
+      img: "assets/img/revixan-redlight.jpg",
     },
     vessels: {
       tag: "Сосуды",
@@ -475,8 +475,8 @@
     revixan: {
       name: "Revixan Quatro",
       country: "Россия",
-      img: "assets/img/treatment.jpg",
-      alt: "Фототерапия Revixan Quatro",
+      img: "assets/img/revixan-redlight.jpg",
+      alt: "Аппарат Revixan Quatro в клинике Ивлева",
       desc: "Четыре длины волны света: 400, 633, 660 и 850 нм. Мягко снимает воспаление, ускоряет восстановление и возвращает сияние.",
       bullets: [
         "Акне, воспаления, чувствительность",

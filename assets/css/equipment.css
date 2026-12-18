@@ -414,3 +414,24 @@
     font-size: 23px;
   }
 }
+
+/* Вертикальная галерея из трёх кадров на страницах аппаратов */
+.equipment-media.equipment-media--triptych {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.equipment-media.equipment-media--triptych figure,
+.equipment-media.equipment-media--triptych figure:first-child,
+.equipment-media.equipment-media--triptych figure:not(:first-child) {
+  grid-column: auto;
+  grid-row: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+}
+
+@media (max-width: 640px) {
+  .equipment-media.equipment-media--triptych {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
