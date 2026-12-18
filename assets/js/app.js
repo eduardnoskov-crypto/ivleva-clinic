@@ -155,6 +155,9 @@
   };
   $$("[data-open-menu]").forEach((b) => b.addEventListener("click", openMobile));
   $$("[data-close-menu]").forEach((b) => b.addEventListener("click", closeMobile));
+  if (mobileNav) {
+    $$("a", mobileNav).forEach((link) => link.addEventListener("click", closeMobile));
+  }
 
   /* Mobile submenu */
   $$("[data-mobile-toggle]").forEach((btn) => {

@@ -720,7 +720,7 @@ blockquote {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 12px;
   min-height: var(--header-h);
 }
 
@@ -809,7 +809,7 @@ blockquote {
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 1.3vw, 28px);
+  gap: 10px;
 }
 
 .nav__item {
@@ -822,9 +822,9 @@ blockquote {
   align-items: center;
   gap: 6px;
   padding: 12px 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);
@@ -1099,7 +1099,7 @@ blockquote {
 .header__actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   flex: 0 0 auto;
 }
 
