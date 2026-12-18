@@ -14,9 +14,106 @@
      Header
      ------------------------------------------------------------ */
   const header = $(".site-header");
+  const headerMark = header ? $(".brand__mark", header) : null;
+  const headerWord = header ? $(".brand__word", header) : null;
+  const headerLogo = {
+    mark: headerMark ? headerMark.getAttribute("src") : "",
+    word: headerWord ? headerWord.getAttribute("src") : "",
+    markGold: "assets/img/logo-mark-gold.svg",
+    wordGold: "assets/img/logo-word-gold.svg",
+  };
+  let headerOnDark = false;
+
+  const parseColor = (value) => {
+    const match = String(value || "").match(/rgba?\(([^)]+)\)/);
+    if (!match) return null;
+    const parts = match[1].split(/[,\s/]+/).filter(Boolean).map(Number);
+    if (parts.length < 3 || parts.some((n) => Number.isNaN(n))) return null;
+    return {
+      r: parts[0],
+      g: parts[1],
+      b: parts[2],
+      a: parts.length > 3 ? parts[3] : 1,
+    };
+  };
+
+  const isDarkColor = (value) => {
+    const color = parseColor(value);
+    if (!color || color.a < 0.5) return false;
+    const luminance = (0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b) / 255;
+    return luminance < 0.38;
+  };
+
+  const isDarkBackdrop = (el) => {
+    let node = el;
+    while (node && node.nodeType === 1 && node !== document.documentElement) {
+      const bgValue = getComputedStyle(node).backgroundColor;
+      const bg = parseColor(bgValue);
+      if (bg && bg.a >= 0.5) return isDarkColor(bgValue);
+      node = node.parentElement;
+    }
+    return false;
+  };
+
+  const setHeaderOnDark = (onDark) => {
+    if (!header) return;
+    if (onDark === headerOnDark && header.classList.contains("is-on-dark") === onDark) return;
+    headerOnDark = onDark;
+    header.classList.toggle("is-on-dark", onDark);
+    if (headerMark && headerLogo.mark) {
+      headerMark.src = onDark ? headerLogo.markGold : headerLogo.mark;
+    }
+    if (headerWord && headerLogo.word) {
+      headerWord.src = onDark ? headerLogo.wordGold : headerLogo.word;
+    }
+  };
+
+  if (header) {
+    [headerLogo.markGold, headerLogo.wordGold].forEach((src) => {
+      const preload = new Image();
+      preload.src = src;
+    });
+  }
+
+  const updateHeaderTheme = () => {
+    if (!header) return;
+    const rect = header.getBoundingClientRect();
+    const y = rect.top + rect.height / 2;
+    if (y < 0 || y > window.innerHeight) {
+      setHeaderOnDark(false);
+      return;
+    }
+    const sampleXs = [0.12, 0.37, 0.63, 0.88];
+    let measured = 0;
+    let dark = 0;
+    sampleXs.forEach((ratio) => {
+      const stack = document.elementsFromPoint(window.innerWidth * ratio, y);
+      const target = stack.find(
+        (el) =>
+          !el.closest(
+            ".site-header, .mobile-nav, .modal, .cookie, .floating-cta, .marquee"
+          )
+      );
+      if (!target) return;
+      measured++;
+      if (isDarkBackdrop(target)) dark++;
+    });
+    setHeaderOnDark(measured > 0 && dark > measured / 2);
+  };
+
+  let headerThemeFrame = 0;
+  const scheduleHeaderTheme = () => {
+    if (headerThemeFrame) return;
+    headerThemeFrame = requestAnimationFrame(() => {
+      headerThemeFrame = 0;
+      updateHeaderTheme();
+    });
+  };
+
   const onScroll = () => {
     if (!header) return;
     header.classList.toggle("is-scrolled", window.scrollY > 12);
+    scheduleHeaderTheme();
     const progress = $("#read-progress");
     if (progress) {
       const h = document.documentElement.scrollHeight - window.innerHeight;
@@ -24,7 +121,10 @@
     }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", scheduleHeaderTheme);
+  window.addEventListener("load", scheduleHeaderTheme);
   onScroll();
+  updateHeaderTheme();
 
   /* Active navigation item */
   const currentPage = document.body.dataset.page;
