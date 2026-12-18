@@ -700,18 +700,18 @@ blockquote {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(252, 250, 247, 0.1);
+  background: rgba(252, 250, 247, 0.92);
   border-bottom: 1px solid rgba(36, 26, 20, 0.07);
-  backdrop-filter: blur(10px) brightness(1.08) saturate(1.05);
-  -webkit-backdrop-filter: blur(10px) brightness(1.08) saturate(1.05);
+  backdrop-filter: blur(14px) saturate(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(1.04);
   transition: background 0.35s var(--ease), border-color 0.35s var(--ease),
     box-shadow 0.35s var(--ease);
 }
 
 .site-header.is-scrolled {
-  background: rgba(252, 250, 247, 0.1);
+  background: rgba(252, 250, 247, 0.96);
   border-color: var(--line-soft);
-  box-shadow: 0 14px 40px -32px rgba(36, 26, 20, 0.4);
+  box-shadow: 0 14px 40px -32px rgba(36, 26, 20, 0.28);
 }
 
 .header__inner {
