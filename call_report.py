@@ -126,9 +126,12 @@ def fetch_success_seconds(session: requests.Session) -> int:
         return DEFAULT_SUCCESS_SECONDS
 
 
-def fetch_calls(session: requests.Session, day: date, success_seconds: int = DEFAULT_SUCCESS_SECONDS) -> list[dict]:
-    start = datetime.combine(day, time(0, 0), tzinfo=TZ)
-    end = start + timedelta(days=1)
+def fetch_calls_range(
+    session: requests.Session,
+    start: datetime,
+    end: datetime,
+    success_seconds: int = DEFAULT_SUCCESS_SECONDS,
+) -> list[dict]:
     base_params = {
         "pageSize": 100,
         "durationAsSuccess": success_seconds,
@@ -221,6 +224,13 @@ def fmt_phone(value: str | None) -> str:
     return raw or "—"
 
 
+def normalize_phone(value: str | None) -> str:
+    digits = re.sub(r"\D", "", str(value or ""))
+    if len(digits) == 10:
+        digits = "7" + digits
+    return digits
+
+
 def fmt_date_ru(day: date) -> str:
     return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
 
@@ -283,7 +293,13 @@ def calculate_stats(calls: list[dict], success_seconds: int = DEFAULT_SUCCESS_SE
     return stats
 
 
-def build_report(day: date, calls: list[dict], users: list[dict], success_seconds: int = DEFAULT_SUCCESS_SECONDS) -> dict:
+def build_report(
+    day: date,
+    calls: list[dict],
+    users: list[dict],
+    success_seconds: int = DEFAULT_SUCCESS_SECONDS,
+    callback_calls: list[dict] | None = None,
+) -> dict:
     user_names = {int(u["id"]): u["name"] for u in users}
     for call in calls:
         uid = call.get("userId")
@@ -317,6 +333,35 @@ def build_report(day: date, calls: list[dict], users: list[dict], success_second
     ]
     missed_outgoing.sort(key=lambda c: str(c.get("startTimestamp") or ""))
 
+    callback_source = callback_calls if callback_calls is not None else calls
+    outgoing_by_number: dict[str, list[datetime]] = defaultdict(list)
+    for call in callback_source:
+        if int(call.get("direction") or 0) != 1:
+            continue
+        ts = parse_timestamp(call.get("startTimestamp") or "")
+        number = normalize_phone(call.get("remoteNumber"))
+        if ts and number:
+            outgoing_by_number[number].append(ts)
+
+    called_back = 0
+    not_answered: list[dict] = []
+    for call in missed_incoming:
+        ts = parse_timestamp(call.get("startTimestamp") or "")
+        number = normalize_phone(call.get("remoteNumber"))
+        matched = bool(ts and number) and any(
+            out_ts > ts for out_ts in outgoing_by_number.get(number, [])
+        )
+        if matched:
+            called_back += 1
+        else:
+            not_answered.append(
+                {
+                    "time": ts.strftime("%H:%M") if ts else "—",
+                    "number": fmt_phone(call.get("remoteNumber")),
+                    "start": ts,
+                }
+            )
+
     totals = calculate_stats(calls, success_seconds)
     return {
         "day": day,
@@ -325,9 +370,29 @@ def build_report(day: date, calls: list[dict], users: list[dict], success_second
         "totals": totals,
         "missed_incoming": missed_incoming,
         "missed_outgoing": missed_outgoing,
+        "called_back": called_back,
+        "not_answered": not_answered,
         "user_names": user_names,
         "success_seconds": success_seconds,
     }
+
+
+def build_short_report(report: dict) -> str:
+    day: date = report["day"]
+    totals = report["totals"]
+    lines = [
+        f"Дата: {day.strftime('%d.%m.%Y')}",
+        f"Входящих: {totals['incoming']}",
+        f"Отвечено сразу: {totals['incoming_answered']}",
+        f"Перезвонено: {report['called_back']}",
+    ]
+    if report["not_answered"]:
+        lines.append("Не отвечено:")
+        for item in report["not_answered"]:
+            lines.append(f"• {item['number']} — {item['time']}")
+    else:
+        lines.append("Не отвечено: нет")
+    return "\n".join(lines)
 
 
 def html_escape(value: object) -> str:
@@ -688,19 +753,23 @@ def save_excel(report: dict, generated_at: datetime, path: Path) -> None:
     wb.save(path)
 
 
-def write_report(report: dict, generated_at: datetime, out_dir: Path, as_html: bool = True) -> tuple[Path, Path, Path | None]:
+def write_report(
+    report: dict, generated_at: datetime, out_dir: Path, as_html: bool = True
+) -> tuple[Path, Path, Path | None, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"Отчет_по_звонкам_{report['day'].isoformat()}"
     md_path = out_dir / f"{stem}.md"
     xlsx_path = out_dir / f"{stem}.xlsx"
     html_path = out_dir / f"{stem}.html"
+    short_path = out_dir / f"Отчет_по_звонкам_КРАТКО_{report['day'].isoformat()}.txt"
 
     md_path.write_text(build_markdown(report, generated_at), encoding="utf-8")
+    short_path.write_text(build_short_report(report), encoding="utf-8")
     save_excel(report, generated_at, xlsx_path)
     if as_html:
         html_path.write_text(build_html(report, generated_at), encoding="utf-8")
-        return md_path, xlsx_path, html_path
-    return md_path, xlsx_path, None
+        return md_path, xlsx_path, html_path, short_path
+    return md_path, xlsx_path, None, short_path
 
 
 def parse_args() -> argparse.Namespace:
@@ -709,6 +778,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--today", action="store_true", help="Сформировать отчёт за сегодня.")
     parser.add_argument("--out-dir", help="Папка для сохранения отчётов.")
     parser.add_argument("--print", dest="print_md", action="store_true", help="Вывести Markdown-отчёт в консоль.")
+    parser.add_argument("--print-short", action="store_true", help="Вывести краткий отчёт для MAX в консоль.")
     parser.add_argument("--no-html", action="store_true", help="Не сохранять HTML-версию.")
     return parser.parse_args()
 
@@ -732,16 +802,31 @@ def main() -> int:
     session = make_session(login, password)
     success_seconds = fetch_success_seconds(session)
     users = fetch_users(session)
-    calls = fetch_calls(session, day, success_seconds)
-    report = build_report(day, calls, users, success_seconds)
-    md_path, xlsx_path, html_path = write_report(report, generated_at, out_dir, as_html=not args.no_html)
+    day_start = datetime.combine(day, time(0, 0), tzinfo=TZ)
+    day_end = day_start + timedelta(days=1)
+    # Захватываем также следующий день: так учитываются перезвоны утром
+    # по вчерашним пропущенным заявкам.
+    callback_end = day_end + timedelta(days=1)
+    all_calls = fetch_calls_range(session, day_start, callback_end, success_seconds)
+    calls = []
+    for call in all_calls:
+        ts = parse_timestamp(call.get("startTimestamp") or "")
+        if ts is not None and day_start <= ts < day_end:
+            calls.append(call)
+    report = build_report(day, calls, users, success_seconds, callback_calls=all_calls)
+    md_path, xlsx_path, html_path, short_path = write_report(
+        report, generated_at, out_dir, as_html=not args.no_html
+    )
     if args.print_md:
         print(build_markdown(report, generated_at))
+    if args.print_short:
+        print(build_short_report(report))
     print(f"Отчёт за {day.isoformat()}: {len(calls)} звонков")
     print(f"Markdown: {md_path}")
     print(f"Excel: {xlsx_path}")
     if html_path:
         print(f"HTML: {html_path}")
+    print(f"Кратко: {short_path}")
     return 0
 
 
