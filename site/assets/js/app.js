@@ -801,7 +801,220 @@
   const quizSteps = $$(".quiz__step");
   const quizDots = $$(".quiz__dot");
   const quizResult = $(".quiz__result");
+  const quizConcernOptions = $("[data-quiz-concern-options]");
+  const quizCard = quizModal ? $(".modal__card", quizModal) : null;
   let quizIndex = 0;
+
+  const quizIcons = {
+    pigment:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/></svg>',
+    dull:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>',
+    wrinkles:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8c3-2 5 2 8 0s5 2 8 0M4 13c3-2 5 2 8 0s5 2 8 0M4 18c3-2 5 2 8 0s5 2 8 0"/></svg>',
+    oval:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 4c-2 3-2 13 5 16 7-3 7-13 5-16"/><path d="M9 9h6"/></svg>',
+    acne:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="9" r=".6" fill="currentColor"/><circle cx="13" cy="15" r=".6" fill="currentColor"/></svg>',
+    vessels:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M12 8l-4-3m4 7 4-3m-4 7-4-3"/></svg>',
+    dry:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>',
+    density:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7c3-2 5 2 8 0s5 2 8 0M4 12c3-2 5 2 8 0s5 2 8 0M4 17c3-2 5 2 8 0s5 2 8 0"/><path d="M12 5v14"/></svg>',
+    sweat:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3s5.5 6 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9 12 3 12 3Z"/><path d="M9.5 14.5c.4 1.2 1.3 1.9 2.5 1.9"/></svg>',
+    hair:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20c2-6 3-9 8-9s6 3 8 9"/><path d="M8 11c0-3 1.5-6 4-6s4 3 4 6"/></svg>',
+    hairRemoval:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 19c1.5-5 2.5-8 7-8s5.5 3 7 8"/><path d="M8 10c0-3 1.5-5.5 4-5.5s4 2.5 4 5.5"/><path d="m18 4 1.5-1.5M20 8h1.5"/></svg>',
+    scalp:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3s5 5.5 5 9.5a5 5 0 0 1-10 0C7 8.5 12 3 12 3Z"/><path d="M9.5 13.5c.4 1 1.2 1.6 2.3 1.6"/></svg>',
+    other:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.6-1.5 1.2-1.5 2.3M12 17h.01"/></svg>',
+  };
+
+  const quizOptions = {
+    face: [
+      { value: "pigment", label: "Пигментация", icon: quizIcons.pigment },
+      { value: "dull", label: "Тусклый цвет", icon: quizIcons.dull },
+      { value: "wrinkles", label: "Морщины", icon: quizIcons.wrinkles },
+      { value: "oval", label: "Овал и брыли", icon: quizIcons.oval },
+      { value: "acne", label: "Акне и поры", icon: quizIcons.acne },
+      { value: "vessels", label: "Сосуды", icon: quizIcons.vessels },
+      { value: "dry", label: "Сухость", icon: quizIcons.dry },
+      { value: "other", label: "Другое / не знаю", icon: quizIcons.other },
+    ],
+    body: [
+      { value: "pigment", label: "Пигментация и сосуды", icon: quizIcons.pigment },
+      { value: "acne", label: "Акне и загрязнения", icon: quizIcons.acne },
+      { value: "density", label: "Плотность и текстура", icon: quizIcons.density },
+      { value: "dry", label: "Сухость и шелушение", icon: quizIcons.dry },
+      { value: "sweat", label: "Повышенная потливость", icon: quizIcons.sweat },
+      { value: "hair-removal", label: "Нежелательные волосы", icon: quizIcons.hairRemoval },
+      { value: "other", label: "Другое / не знаю", icon: quizIcons.other },
+    ],
+    hair: [
+      { value: "loss", label: "Выпадение и поредение", icon: quizIcons.hair },
+      { value: "scalp", label: "Жирность и шелушение", icon: quizIcons.scalp },
+      { value: "unwanted", label: "Лишние волосы", icon: quizIcons.hairRemoval },
+      { value: "other", label: "Другое / не знаю", icon: quizIcons.other },
+    ],
+  };
+
+  const quizMeta = [
+    ["Формат", "индивидуально"],
+    ["Курс", "по показаниям"],
+  ];
+
+  const quizConsultation = {
+    title: "Консультационный приём",
+    tag: "Начнём с разговора",
+    text: "Врач-косметолог оценит состояние кожи, обсудит задачи и предложит подходящий протокол — или честно скажет, если нужен другой специалист.",
+    link: "services.html#consultation",
+    service: "Консультационный приём врача-косметолога",
+    meta: quizMeta,
+  };
+
+  const quizResults = {
+    face: {
+      pigment: {
+        title: "BBL Hero — фотоомоложение",
+        tag: "Пигмент и тон",
+        text: "BBL Hero — широкополосный свет для работы с пигментацией и неровным тоном. Зону и параметры врач подбирает после осмотра кожи.",
+        link: "bbl-hero.html",
+        service: "BBL Hero",
+        meta: quizMeta,
+      },
+      vessels: {
+        title: "BBL Hero — фотоомоложение",
+        tag: "Сосуды и покраснения",
+        text: "BBL Hero — деликатная фототерапия для сосудистых изменений и покраснений. Показания и протокол врач обсуждает на консультации.",
+        link: "bbl-hero.html",
+        service: "BBL Hero",
+        meta: quizMeta,
+      },
+      dull: {
+        title: "Revixan Quatro + уход",
+        tag: "Тон и свежесть",
+        text: "Revixan Quatro — мягкая фототерапия для тусклого тона и восстановления кожи. При необходимости врач дополнит протокол уходом.",
+        link: "revixan.html",
+        service: "Revixan Quatro",
+        meta: quizMeta,
+      },
+      acne: {
+        title: "Revixan Quatro + уход",
+        tag: "Акне и воспаления",
+        text: "Revixan Quatro — фототерапия для воспалительных элементов и покраснений. При активном акне сначала важна тактика дерматолога: процедура не заменяет лечение.",
+        link: "revixan.html",
+        service: "Revixan Quatro",
+        meta: quizMeta,
+      },
+      wrinkles: {
+        title: "Sylfirm X — игольчатый RF",
+        tag: "Плотность и морщины",
+        text: "Sylfirm X — игольчатый RF для работы с плотностью кожи и мелкими морщинами. Зону и интенсивность врач подбирает после осмотра.",
+        link: "sylfirm-x.html",
+        service: "Sylfirm X",
+        meta: quizMeta,
+      },
+      oval: {
+        title: "Sylfirm X — игольчатый RF",
+        tag: "Овал и плотность",
+        text: "Sylfirm X — деликатная RF-методика для работы с плотностью кожи и овалом. План процедур врач составляет после осмотра.",
+        link: "sylfirm-x.html",
+        service: "Sylfirm X",
+        meta: quizMeta,
+      },
+      dry: {
+        title: "Биоревитализация",
+        tag: "Увлажнение",
+        text: "Биоревитализация — инъекционное увлажнение кожи. Препарат и схему врач подбирает после осмотра.",
+        link: "injections.html#biorevitalization",
+        service: "Биоревитализация",
+        meta: quizMeta,
+      },
+      other: quizConsultation,
+    },
+    body: {
+      pigment: {
+        title: "BBL Hero — протоколы для тела",
+        tag: "Пигмент и сосуды",
+        text: "BBL Hero работает с пигментацией и сосудистыми изменениями. Для тела предусмотрены отдельные протоколы: декольте, спина, руки, живот и бёдра. Зону и параметры врач подбирает после осмотра.",
+        link: "bbl-hero.html",
+        service: "BBL Hero",
+        meta: quizMeta,
+      },
+      acne: {
+        title: "Дерматологическая чистка спины",
+        tag: "Кожа спины",
+        text: "Профессиональная дерматологическая чистка для кожи спины. При активном акне сначала нужна тактика дерматолога: процедура не заменяет лечение, а врач подскажет, когда она уместна.",
+        link: "prices.html?search=Дерматологическая%20чистка%20спины",
+        service: "Дерматологическая чистка спины",
+        meta: quizMeta,
+      },
+      density: {
+        title: "Sylfirm X — зоны тела",
+        tag: "Плотность и текстура",
+        text: "Sylfirm X — игольчатый RF для работы с плотностью и текстурой кожи. В прайсе клиники есть зоны тела: живот, декольте, кисти рук и шея. Конкретную зону и протокол врач определяет после осмотра.",
+        link: "sylfirm-x.html",
+        service: "Sylfirm X",
+        meta: quizMeta,
+      },
+      dry: {
+        title: "HydraTouch H2 — уход для тела",
+        tag: "Увлажнение и очищение",
+        text: "HydraTouch H2 — водородный гидропилинг и увлажняющий уход без инъекций. Для тела зону, набор этапов и интенсивность врач подбирает после осмотра кожи.",
+        link: "hydratouch-h2.html",
+        service: "HydraTouch H2",
+        meta: quizMeta,
+      },
+      sweat: {
+        title: "Ботулинотерапия — гипергидроз",
+        tag: "Повышенная потливость",
+        text: "В клинике применяется Диспорт при гипергидрозе. Дозировку и зону врач определяет после осмотра.",
+        link: "injections.html#botox",
+        service: "Ботулинотерапия",
+        meta: quizMeta,
+      },
+      "hair-removal": {
+        title: "BBL Hero — фотоэпиляция",
+        tag: "Нежелательные волосы",
+        text: "BBL Hero — фотоэпиляция волос на лице и теле. Число сеансов зависит от зоны и типа волоса; протокол врач подбирает после осмотра.",
+        link: "bbl-hero.html",
+        service: "BBL Hero",
+        meta: quizMeta,
+      },
+      other: quizConsultation,
+    },
+    hair: {
+      loss: {
+        title: "Sylfirm X — кожа головы",
+        tag: "Волосистая зона",
+        text: "В прайсе клиники есть протокол Sylfirm X для волосистой зоны головы. Показания и ожидания врач обсуждает на консультации; при выраженном или резком выпадении важно исключить причины со стороны здоровья и при необходимости обратиться к профильному специалисту.",
+        link: "sylfirm-x.html",
+        service: "Sylfirm X",
+        meta: quizMeta,
+      },
+      scalp: {
+        title: "HydraTouch H2 — уход за кожей головы",
+        tag: "Кожа головы",
+        text: "HydraTouch H2 — водородный гидропилинг и увлажняющий уход; в протоколе предусмотрена работа с кожей головы. Зону и интенсивность врач определяет после осмотра.",
+        link: "hydratouch-h2.html",
+        service: "HydraTouch H2",
+        meta: quizMeta,
+      },
+      unwanted: {
+        title: "BBL Hero — фотоэпиляция",
+        tag: "Лишние волосы",
+        text: "BBL Hero — фотоэпиляция волос на лице и теле. Число сеансов зависит от зоны и типа волоса; протокол врач подбирает после осмотра.",
+        link: "bbl-hero.html",
+        service: "BBL Hero",
+        meta: quizMeta,
+      },
+      other: quizConsultation,
+    },
+  };
 
   const showQuizStep = (index) => {
     quizSteps.forEach((s, i) => s.classList.toggle("is-active", i === index));
@@ -810,76 +1023,43 @@
       d.classList.toggle("is-active", i === index);
     });
     quizIndex = index;
+    if (quizCard) quizCard.scrollTop = 0;
+  };
+
+  const renderQuizConcernOptions = (zone) => {
+    if (!quizConcernOptions) return;
+    const options = quizOptions[zone] || quizOptions.face;
+    quizConcernOptions.innerHTML = options
+      .map(
+        (option) => `
+          <button class="quiz-option" type="button" data-value="${option.value}">
+            ${option.icon}
+            ${option.label}
+          </button>
+        `
+      )
+      .join("");
+  };
+
+  const resetQuiz = () => {
+    quizState.zone = "";
+    quizState.concern = "";
+    quizState.age = "";
+    renderQuizConcernOptions("face");
+    $$(".quiz-option").forEach((o) => o.classList.remove("is-selected"));
+    if (quizResult) quizResult.classList.remove("is-active");
+    showQuizStep(0);
   };
 
   const quizRecommend = () => {
-    const { zone, concern, age } = quizState;
-    let result = {
-      title: "Консультация врача-косметолога",
-      text: "Начнём с диагностики и разговора о ваших задачах. Это самый честный способ подобрать процедуру.",
-      price: "3 000 ₽",
-      link: "services.html",
-      service: "Консультационный приём врача-косметолога",
-      meta: [
-        ["Формат", "40–60 минут"],
-        ["Дальше", "план процедур"],
-      ],
-    };
-
-    if (concern === "pigment" || concern === "vessels") {
-      result = {
-        title: "BBL Hero — фотоомоложение",
-        text: "Широкополосный свет работает с пигментом и сосудами. Курс подбирается после осмотра кожи.",
-        price: "по запросу",
-        link: "bbl-hero.html",
-        service: "BBL Hero",
-        meta: [
-          ["Формат", "30–40 минут"],
-          ["Курс", "3–5 процедур"],
-        ],
-      };
-    } else if (concern === "acne" || concern === "dull") {
-      result = {
-        title: "Revixan Quatro + уход",
-        text: "Фототерапия снимает воспаление и возвращает сияние, уход закрепляет результат и восстанавливает барьер.",
-        price: "по запросу",
-        link: "revixan.html",
-        service: "Revixan Quatro",
-        meta: [
-          ["Формат", "20–30 минут"],
-          ["Курс", "5–10 процедур"],
-        ],
-      };
-    } else if (concern === "oval" || concern === "wrinkles" || age === "45+") {
-      result = {
-        title: "Sylfirm X — игольчатый RF",
-        text: "Плотность кожи, овал и текстура. Деликатный протокол с реабилитацией 1–3 дня.",
-        price: "38 000 ₽",
-        link: "sylfirm-x.html",
-        service: "Sylfirm X",
-        meta: [
-          ["Формат", "40–60 минут"],
-          ["Курс", "3–4 процедуры"],
-        ],
-      };
-    } else if (concern === "dry") {
-      result = {
-        title: "Биоревитализация",
-        text: "Возвращаем коже воду изнутри. Препарат подбираем по состоянию кожи и задаче.",
-        price: "от 22 500 ₽",
-        link: "injections.html",
-        service: "Биоревитализация",
-        meta: [
-          ["Формат", "30–45 минут"],
-          ["Курс", "2–4 процедуры"],
-        ],
-      };
-    }
+    const { zone, concern } = quizState;
+    const byZone = quizResults[zone] || quizResults.face;
+    const result = byZone[concern] || quizConsultation;
 
     const card = $(".quiz-result__card");
     if (card) {
       card.innerHTML = `
-        <span class="tag tag--brown">Ваш следующий шаг</span>
+        <span class="tag tag--brown">${result.tag || "Ваш следующий шаг"}</span>
         <h3>${result.title}</h3>
         <p>${result.text}</p>
         <div class="quiz-result__meta">
@@ -900,7 +1080,7 @@
           closeModal(quizModal);
           if (bookingService) {
             const option = Array.from(bookingService.options).find((o) => o.value === result.service);
-            if (option) bookingService.value = result.service;
+            bookingService.value = option ? result.service : "";
           }
           openModal(bookingModal);
         });
@@ -909,35 +1089,55 @@
     if (quizResult) quizResult.classList.add("is-active");
     quizSteps.forEach((s) => s.classList.remove("is-active"));
     quizDots.forEach((d) => d.classList.remove("is-active"));
+    if (quizCard) quizCard.scrollTop = 0;
   };
 
   $$("[data-open-quiz]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       if (!quizModal) return;
-      quizState.zone = "";
-      quizState.concern = "";
-      quizState.age = "";
-      $$(".quiz-option").forEach((o) => o.classList.remove("is-selected"));
-      if (quizResult) quizResult.classList.remove("is-active");
-      showQuizStep(0);
+      resetQuiz();
       openModal(quizModal);
     });
   });
 
-  $$(".quiz-option").forEach((option) => {
-    option.addEventListener("click", () => {
+  const quizRoot = $(".quiz");
+  if (quizRoot) {
+    quizRoot.addEventListener("click", (e) => {
+      const option = e.target.closest(".quiz-option");
+      if (!option || !quizRoot.contains(option)) return;
       const step = option.closest(".quiz__step");
+      if (!step) return;
       const key = step.dataset.key;
-      quizState[key] = option.dataset.value;
+      const value = option.dataset.value;
+
+      if (key === "zone") {
+        quizState.zone = value;
+        quizState.concern = "";
+        quizState.age = "";
+        renderQuizConcernOptions(value);
+        if (quizSteps[1]) {
+          $$(".quiz-option", quizSteps[1]).forEach((o) => o.classList.remove("is-selected"));
+        }
+        if (quizSteps[2]) {
+          $$(".quiz-option", quizSteps[2]).forEach((o) => o.classList.remove("is-selected"));
+        }
+      } else {
+        quizState[key] = value;
+      }
+
       $$(".quiz-option", step).forEach((o) => o.classList.remove("is-selected"));
       option.classList.add("is-selected");
       setTimeout(() => {
+        if (key === "zone") {
+          if (quizIndex === 0) showQuizStep(1);
+          return;
+        }
         if (quizIndex < quizSteps.length - 1) showQuizStep(quizIndex + 1);
         else quizRecommend();
       }, 220);
     });
-  });
+  }
 
   $$("[data-quiz-back]").forEach((btn) =>
     btn.addEventListener("click", () => {
@@ -952,14 +1152,13 @@
 
   $$("[data-quiz-reset]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      quizState.zone = "";
-      quizState.concern = "";
-      quizState.age = "";
-      $$(".quiz-option").forEach((o) => o.classList.remove("is-selected"));
-      if (quizResult) quizResult.classList.remove("is-active");
-      showQuizStep(0);
+      resetQuiz();
     })
   );
+
+  if (quizModal) {
+    renderQuizConcernOptions("face");
+  }
 
   /* ------------------------------------------------------------
      Forms

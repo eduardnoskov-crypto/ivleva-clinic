@@ -34,6 +34,7 @@
             <option>Контурная пластика</option>
             <option>Уход Sothys</option>
             <option>Чистка лица / пилинг</option>
+            <option>Дерматологическая чистка спины</option>
           </select>
         </div>
         <div class="field">
@@ -101,36 +102,7 @@
       <div class="quiz__step" data-key="concern">
         <h3>Что беспокоит больше всего?</h3>
         <p>Можно выбрать один вариант — позже всё обсудим на консультации.</p>
-        <div class="quiz__options">
-          <button class="quiz-option" type="button" data-value="pigment">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/></svg>
-            Пигментация
-          </button>
-          <button class="quiz-option" type="button" data-value="dull">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
-            Тусклый цвет
-          </button>
-          <button class="quiz-option" type="button" data-value="wrinkles">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8c3-2 5 2 8 0s5 2 8 0M4 13c3-2 5 2 8 0s5 2 8 0M4 18c3-2 5 2 8 0s5 2 8 0"/></svg>
-            Морщины
-          </button>
-          <button class="quiz-option" type="button" data-value="oval">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 4c-2 3-2 13 5 16 7-3 7-13 5-16"/><path d="M9 9h6"/></svg>
-            Овал и брыли
-          </button>
-          <button class="quiz-option" type="button" data-value="acne">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="9" r=".6" fill="currentColor"/><circle cx="13" cy="15" r=".6" fill="currentColor"/></svg>
-            Акне и поры
-          </button>
-          <button class="quiz-option" type="button" data-value="vessels">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M12 8l-4-3m4 7 4-3m-4 7-4-3"/></svg>
-            Сосуды
-          </button>
-          <button class="quiz-option" type="button" data-value="dry">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>
-            Сухость
-          </button>
-        </div>
+        <div class="quiz__options" data-quiz-concern-options></div>
       </div>
 
       <div class="quiz__step" data-key="age">
