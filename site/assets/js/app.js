@@ -538,16 +538,183 @@
   }
 
   /* ------------------------------------------------------------
-     Gallery navigation
+     Gallery: automatic endless loop (moves left)
      ------------------------------------------------------------ */
   const gallery = $(".gallery");
   if (gallery) {
-    $$("[data-gallery-prev]").forEach((btn) =>
-      btn.addEventListener("click", () => gallery.scrollBy({ left: -360, behavior: "smooth" }))
-    );
-    $$("[data-gallery-next]").forEach((btn) =>
-      btn.addEventListener("click", () => gallery.scrollBy({ left: 360, behavior: "smooth" }))
-    );
+    const galleryItems = $$(".gallery__item", gallery);
+    if (galleryItems.length) {
+      const loopFragment = document.createDocumentFragment();
+      galleryItems.forEach((item) => {
+        const clone = item.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        const video = $("video", clone);
+        if (video) {
+          const poster = video.getAttribute("poster");
+          const posterImg = document.createElement("img");
+          if (poster) posterImg.src = poster;
+          posterImg.alt = "";
+          posterImg.loading = "eager";
+          posterImg.decoding = "async";
+          video.replaceWith(posterImg);
+        }
+        $$("img", clone).forEach((img) => {
+          img.alt = "";
+          img.loading = "eager";
+          img.decoding = "async";
+        });
+        loopFragment.appendChild(clone);
+      });
+      gallery.appendChild(loopFragment);
+
+      const AUTO_SPEED = 42; // px per second
+      let period = 0;
+      let lastTime = 0;
+      let isHovering = false;
+      let isFocused = false;
+      let isPointerDown = false;
+      let resumeAt = 0;
+      let inView = !("IntersectionObserver" in window);
+      let tween = null;
+
+      const normalized = (value) => {
+        if (!period) return 0;
+        return ((value % period) + period) % period;
+      };
+
+      const getPeriod = () => {
+        const styles = getComputedStyle(gallery);
+        const gap = parseFloat(styles.columnGap || styles.gap) || 0;
+        const widths = galleryItems.reduce(
+          (sum, item) => sum + item.getBoundingClientRect().width,
+          0
+        );
+        return Math.round(widths + gap * galleryItems.length);
+      };
+
+      const updatePeriod = () => {
+        const nextPeriod = getPeriod();
+        if (nextPeriod > 0) period = nextPeriod;
+        if (period > 0 && gallery.scrollLeft >= period) {
+          gallery.scrollLeft = gallery.scrollLeft % period;
+        }
+      };
+      updatePeriod();
+      window.addEventListener("resize", updatePeriod, { passive: true });
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(updatePeriod).observe(gallery);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updatePeriod).catch(() => {});
+      }
+
+      gallery.addEventListener(
+        "scroll",
+        () => {
+          if (period > 0 && gallery.scrollLeft >= period) {
+            gallery.scrollLeft = gallery.scrollLeft % period;
+          }
+        },
+        { passive: true }
+      );
+
+      gallery.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") isHovering = true;
+      });
+      gallery.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "mouse") isHovering = false;
+      });
+      gallery.addEventListener("focusin", () => {
+        isFocused = true;
+      });
+      gallery.addEventListener("focusout", () => {
+        requestAnimationFrame(() => {
+          isFocused = gallery.contains(document.activeElement);
+        });
+      });
+      gallery.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        isPointerDown = true;
+        tween = null;
+      });
+      const endPointer = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        resumeAt = performance.now() + 900;
+      };
+      window.addEventListener("pointerup", endPointer, { passive: true });
+      window.addEventListener("pointercancel", endPointer, { passive: true });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              inView = entry.isIntersecting;
+            });
+          },
+          { threshold: 0.05 }
+        ).observe(gallery);
+      }
+
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const startTween = (direction) => {
+        if (!period) updatePeriod();
+        if (!period) return;
+        const step = Math.max(260, Math.min(360, gallery.clientWidth * 0.72));
+        const start = gallery.scrollLeft;
+        const delta = direction * step;
+        const duration = prefersReduced ? 1 : 520;
+        tween = {
+          start,
+          delta,
+          startTime: performance.now(),
+          duration,
+          target: normalized(start + delta),
+        };
+        resumeAt = performance.now() + duration + 700;
+      };
+      $$("[data-gallery-prev]").forEach((btn) =>
+        btn.addEventListener("click", () => startTween(-1))
+      );
+      $$("[data-gallery-next]").forEach((btn) =>
+        btn.addEventListener("click", () => startTween(1))
+      );
+
+      const canAuto = (now) =>
+        !prefersReduced &&
+        inView &&
+        period > 0 &&
+        !isHovering &&
+        !isFocused &&
+        !isPointerDown &&
+        now >= resumeAt;
+
+      const tick = (now) => {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(now - lastTime, 50);
+        lastTime = now;
+        if (!period) updatePeriod();
+        if (period > 0) {
+          if (tween) {
+            const progress = Math.min(1, (now - tween.startTime) / tween.duration);
+            const value = tween.start + tween.delta * easeOutCubic(progress);
+            gallery.scrollLeft = normalized(value);
+            if (progress >= 1) {
+              gallery.scrollLeft = tween.target;
+              tween = null;
+            }
+          } else if (canAuto(now)) {
+            let next = gallery.scrollLeft + (AUTO_SPEED * dt) / 1000;
+            if (next >= period) next -= period;
+            gallery.scrollLeft = next;
+          }
+        } else if (tween) {
+          tween = null;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
   }
 
   /* ------------------------------------------------------------
