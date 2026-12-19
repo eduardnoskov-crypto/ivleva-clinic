@@ -16,11 +16,11 @@
 или chat_id. В GitHub Actions эти значения хранятся в секретах репозитория.
 
 Для отправки письма используется флаг --send-email. По умолчанию письмо
-отправляется с ivlevaestetika@gmail.com через smtp.gmail.com:465 (SSL),
-нужен SMTP_PASSWORD (пароль приложения). Адрес получателя задаётся в
-REPORT_EMAIL_TO (можно несколько через запятую); если не задан — письмо
-уходит на SMTP_USER. Параметры SMTP можно переопределить через SMTP_HOST,
-SMTP_PORT, SMTP_SECURITY (ssl/starttls), SMTP_USER, SMTP_FROM.
+отправляется с eduardnoskov@gmail.com на ivlevaestetika@gmail.com через
+smtp.gmail.com:465 (SSL), нужен SMTP_PASSWORD (пароль приложения).
+Адрес получателя задаётся в REPORT_EMAIL_TO (можно несколько через запятую).
+Параметры SMTP можно переопределить через SMTP_HOST, SMTP_PORT,
+SMTP_SECURITY (ssl/starttls), SMTP_USER, SMTP_FROM.
 
 Примеры:
     python call_report.py
@@ -879,7 +879,7 @@ def send_max_report(report: dict, token: str, recipients: list[dict]) -> int:
 
 
 def load_email_config() -> dict:
-    user = (os.environ.get("SMTP_USER") or "ivlevaestetika@gmail.com").strip()
+    user = (os.environ.get("SMTP_USER") or "eduardnoskov@gmail.com").strip()
     password = (os.environ.get("SMTP_PASSWORD") or os.environ.get("EMAIL_PASSWORD") or "").strip()
     sender = (os.environ.get("SMTP_FROM") or user).strip()
     host = (os.environ.get("SMTP_HOST") or "smtp.gmail.com").strip()
@@ -889,7 +889,7 @@ def load_email_config() -> dict:
     except ValueError as exc:
         raise SystemExit("SMTP_PORT должен быть числом.") from exc
     raw_security = (os.environ.get("SMTP_SECURITY") or ("ssl" if port == 465 else "starttls")).strip().lower()
-    raw_to = (os.environ.get("REPORT_EMAIL_TO") or os.environ.get("EMAIL_TO") or user).strip()
+    raw_to = (os.environ.get("REPORT_EMAIL_TO") or os.environ.get("EMAIL_TO") or "ivlevaestetika@gmail.com").strip()
     recipients = [item.strip() for item in re.split(r"[,;]+", raw_to) if item.strip()]
     return {
         "user": user,
