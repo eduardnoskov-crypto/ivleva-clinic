@@ -906,11 +906,10 @@ def send_email_report(
     report: dict,
     md_path: Path | None,
     xlsx_path: Path | None,
-    html_path: Path | None,
     short_path: Path | None = None,
     config: dict | None = None,
 ) -> int:
-    """Отправляет краткий отчёт в теле письма и полные файлы во вложениях."""
+    """Отправляет краткий отчёт в теле письма и полные файлы XLSX/Markdown во вложениях."""
     cfg = config or load_email_config()
     if not cfg.get("password"):
         raise SystemExit("Для отправки на почту задайте SMTP_PASSWORD.")
@@ -925,12 +924,11 @@ def send_email_report(
     message["To"] = ", ".join(recipients)
     message.set_content(
         build_short_report(report)
-        + "\n\nВо вложении: полный отчёт по звонкам (Excel, HTML, Markdown)."
+        + "\n\nВо вложении: полный отчёт по звонкам (Excel и Markdown)."
     )
 
     attachments = [
         (xlsx_path, "application", "vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx"),
-        (html_path, "text", "html", "html"),
         (md_path, "text", "markdown", "md"),
     ]
     for path, maintype, subtype, ext in attachments:
@@ -978,7 +976,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--send-email",
         action="store_true",
-        help="Отправить краткий отчёт письмом с полными файлами (SMTP_PASSWORD, REPORT_EMAIL_TO).",
+        help="Отправить краткий отчёт письмом с файлами XLSX и Markdown (SMTP_PASSWORD, REPORT_EMAIL_TO).",
     )
     return parser.parse_args()
 
@@ -1038,7 +1036,7 @@ def main() -> int:
                 "(по умолчанию адрес берётся из SMTP_USER)."
             )
         email_sent = send_email_report(
-            report, md_path, xlsx_path, html_path, short_path, config=email_config
+            report, md_path, xlsx_path, short_path, config=email_config
         )
         print(f"Email: отправлено получателям {email_sent}")
     print(f"Отчёт за {day.isoformat()}: {len(calls)} звонков")

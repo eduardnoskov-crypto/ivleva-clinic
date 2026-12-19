@@ -50,7 +50,7 @@ jobs:
           REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
           REPORT_DATE: ${{ github.event.inputs.date }}
         run: |
-          args=(--out-dir "$RUNNER_TEMP/ivleva-reports")
+          args=(--no-html --out-dir "$RUNNER_TEMP/ivleva-reports")
           if [ -n "$REPORT_DATE" ]; then
             args+=(--date "$REPORT_DATE")
           fi
