@@ -9,10 +9,17 @@
 окружения PZ_LOGIN / PZ_PASSWORD либо из локального файла
 %LOCALAPPDATA%\\ivleva-call-report\\credentials.json.
 
+Для отправки краткого отчёта в MAX через Bot API используется флаг --send-max.
+Нужны переменные окружения MAX_BOT_TOKEN и MAX_RECIPIENTS_JSON — JSON-список
+получателей вида [{"phone":"+79068657777","user_id":123}, ...] или объект
+{"+79068657777": {"user_id": 123}}. У каждого получателя должен быть user_id
+или chat_id. В GitHub Actions эти значения хранятся в секретах репозитория.
+
 Примеры:
     python call_report.py
     python call_report.py --date 2026-12-17
     python call_report.py --today --print
+    python call_report.py --send-max --out-dir ./reports
 """
 from __future__ import annotations
 
@@ -772,6 +779,95 @@ def write_report(
     return md_path, xlsx_path, None, short_path
 
 
+def load_max_delivery_config() -> tuple[str, list[dict]]:
+    token = (os.environ.get("MAX_BOT_TOKEN") or os.environ.get("MAX_ACCESS_TOKEN") or "").strip()
+    raw = (os.environ.get("MAX_RECIPIENTS_JSON") or os.environ.get("MAX_RECIPIENTS") or "").strip()
+    if not token or not raw:
+        return token, []
+
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise SystemExit("MAX_RECIPIENTS_JSON: некорректный JSON.") from exc
+
+    if isinstance(data, dict):
+        items = []
+        for phone, value in data.items():
+            if isinstance(value, dict):
+                item = dict(value)
+                item.setdefault("phone", str(phone))
+                items.append(item)
+            else:
+                items.append({"phone": str(phone), "user_id": value})
+        data = items
+
+    if not isinstance(data, list):
+        raise SystemExit("MAX_RECIPIENTS_JSON должен быть списком получателей или объектом.")
+
+    recipients: list[dict] = []
+    for item in data:
+        if isinstance(item, dict):
+            rec: dict = {}
+            if item.get("phone"):
+                rec["phone"] = str(item["phone"])
+            if item.get("user_id") is not None:
+                rec["user_id"] = int(item["user_id"])
+            if item.get("chat_id") is not None:
+                rec["chat_id"] = int(item["chat_id"])
+            if "user_id" in rec or "chat_id" in rec:
+                recipients.append(rec)
+        elif isinstance(item, (int, str)):
+            recipients.append({"user_id": int(item)})
+
+    return token, recipients
+
+
+def send_max_report(report: dict, token: str, recipients: list[dict]) -> int:
+    """Отправляет краткий отчёт получателям через MAX Bot API."""
+    text = build_short_report(report)
+    base_url = (os.environ.get("MAX_API_BASE_URL") or "https://platform-api2.max.ru").rstrip("/")
+    session = requests.Session()
+    session.headers.update(
+        {
+            "Authorization": token,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+    )
+
+    sent = 0
+    failures: list[str] = []
+    for idx, recipient in enumerate(recipients, start=1):
+        params: dict[str, int] = {}
+        if "user_id" in recipient:
+            params["user_id"] = recipient["user_id"]
+        elif "chat_id" in recipient:
+            params["chat_id"] = recipient["chat_id"]
+        else:
+            failures.append(f"получатель {idx}: не указан user_id или chat_id")
+            continue
+
+        try:
+            response = session.post(
+                f"{base_url}/messages",
+                params=params,
+                json={"text": text},
+                timeout=30,
+            )
+            if not response.ok:
+                failures.append(f"получатель {idx}: HTTP {response.status_code}")
+                continue
+        except requests.RequestException as exc:
+            failures.append(f"получатель {idx}: {type(exc).__name__}")
+            continue
+
+        sent += 1
+
+    if failures:
+        raise RuntimeError("Не удалось отправить отчёт в MAX: " + "; ".join(failures))
+    return sent
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ежедневный отчёт по звонкам клиники «Ивлева».")
     parser.add_argument("--date", help="Дата отчёта в формате YYYY-MM-DD (по умолчанию — вчера).")
@@ -780,6 +876,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--print", dest="print_md", action="store_true", help="Вывести Markdown-отчёт в консоль.")
     parser.add_argument("--print-short", action="store_true", help="Вывести краткий отчёт для MAX в консоль.")
     parser.add_argument("--no-html", action="store_true", help="Не сохранять HTML-версию.")
+    parser.add_argument(
+        "--send-max",
+        action="store_true",
+        help="Отправить краткий отчёт получателям в MAX (MAX_BOT_TOKEN, MAX_RECIPIENTS_JSON).",
+    )
     return parser.parse_args()
 
 
@@ -821,6 +922,15 @@ def main() -> int:
         print(build_markdown(report, generated_at))
     if args.print_short:
         print(build_short_report(report))
+    if args.send_max:
+        token, recipients = load_max_delivery_config()
+        if not token or not recipients:
+            raise SystemExit(
+                "Для отправки в MAX задайте MAX_BOT_TOKEN и MAX_RECIPIENTS_JSON "
+                "(список получателей с user_id или chat_id)."
+            )
+        sent = send_max_report(report, token, recipients)
+        print(f"MAX: отправлено получателям {sent} из {len(recipients)}")
     print(f"Отчёт за {day.isoformat()}: {len(calls)} звонков")
     print(f"Markdown: {md_path}")
     print(f"Excel: {xlsx_path}")
