@@ -1288,8 +1288,10 @@
   gap: 16px;
   overflow-x: auto;
   padding: 4px 0 22px;
-  scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .gallery::-webkit-scrollbar {
@@ -1303,7 +1305,6 @@
   height: clamp(330px, 38vw, 460px);
   border-radius: 18px;
   overflow: hidden;
-  scroll-snap-align: start;
   background: var(--ink-soft);
 }
 
