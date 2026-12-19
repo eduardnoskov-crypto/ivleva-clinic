@@ -375,15 +375,6 @@
       const data = concernData[key];
       if (!data) return;
       concernButtons.forEach((b) => b.classList.toggle("is-active", b.dataset.concern === key));
-      const img = $(".concern-panel__media img", concernPanel);
-      if (img) {
-        img.style.opacity = "0";
-        setTimeout(() => {
-          img.src = data.img;
-          img.alt = data.title;
-          img.style.opacity = "1";
-        }, 120);
-      }
       const set = (sel, value) => {
         const el = $(sel, concernPanel);
         if (el) el.textContent = value;
@@ -412,9 +403,11 @@
       }
       const link = $(".concern-panel__link", concernPanel);
       if (link) link.href = data.link;
-      concernPanel.dataset.index = String(
+      const index = String(
         concernButtons.findIndex((b) => b.dataset.concern === key) + 1
       ).padStart(2, "0");
+      concernPanel.dataset.index = index;
+      set(".concern-panel__aside-index", index);
     };
 
     concernButtons.forEach((btn) => {
