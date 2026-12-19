@@ -1469,20 +1469,29 @@
 .review-card__author {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   margin-top: auto;
   padding-top: 20px;
 }
 
 .review-card__avatar {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(139, 89, 30, 0.22);
   border-radius: 50%;
-  background: var(--cream-2);
+  background: linear-gradient(145deg, #fbf7f1 0%, #efe4d5 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 4px 10px -8px rgba(36, 26, 20, 0.28);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--brown);
 }
 
@@ -1492,7 +1501,7 @@
   font-weight: 600;
 }
 
-.review-card__author span {
+.review-card__author > div > span {
   display: block;
   margin-top: 1px;
   font-size: 12px;
@@ -1502,7 +1511,9 @@
 }
 
 .review-card__source {
+  display: block;
   margin-left: auto;
+  margin-top: 0;
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
