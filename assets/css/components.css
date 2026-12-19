@@ -2778,6 +2778,34 @@ body[data-page="privacy"] .floating-cta {
   margin-top: 18px;
 }
 
+.sidebar-card__phone {
+  display: block;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.25s var(--ease);
+}
+
+.sidebar-card__phone:hover {
+  color: var(--brown);
+}
+
+.sidebar-card--dark .sidebar-card__phone,
+.price-help .sidebar-card__phone {
+  border-color: var(--line-light);
+  color: rgba(247, 241, 233, 0.72);
+}
+
+.sidebar-card--dark .sidebar-card__phone:hover,
+.price-help .sidebar-card__phone:hover {
+  color: var(--cream);
+}
+
 .sidebar-card__rows {
   display: grid;
   gap: 0;

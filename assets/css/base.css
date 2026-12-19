@@ -1130,6 +1130,15 @@ blockquote {
   color: rgba(36, 26, 20, 0.62);
 }
 
+.header__phone a {
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: color 0.25s var(--ease);
+}
+
+.header__phone a:hover,
 .header__phone:hover {
   color: var(--brown);
 }
@@ -1239,7 +1248,8 @@ blockquote {
 
 .site-header.is-on-dark .nav__link:hover,
 .site-header.is-on-dark .nav__item.is-active > .nav__link,
-.site-header.is-on-dark .header__phone:hover {
+.site-header.is-on-dark .header__phone:hover,
+.site-header.is-on-dark .header__phone a:hover {
   color: var(--gold-bright-hover);
 }
 
