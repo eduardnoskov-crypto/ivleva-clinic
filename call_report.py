@@ -15,11 +15,19 @@
 {"+79068657777": {"user_id": 123}}. У каждого получателя должен быть user_id
 или chat_id. В GitHub Actions эти значения хранятся в секретах репозитория.
 
+Для отправки письма используется флаг --send-email. По умолчанию письмо
+отправляется с ivlevaestetika@gmail.com через smtp.gmail.com:465 (SSL),
+нужен SMTP_PASSWORD (пароль приложения). Адрес получателя задаётся в
+REPORT_EMAIL_TO (можно несколько через запятую); если не задан — письмо
+уходит на SMTP_USER. Параметры SMTP можно переопределить через SMTP_HOST,
+SMTP_PORT, SMTP_SECURITY (ssl/starttls), SMTP_USER, SMTP_FROM.
+
 Примеры:
     python call_report.py
     python call_report.py --date 2026-12-17
     python call_report.py --today --print
     python call_report.py --send-max --out-dir ./reports
+    python call_report.py --send-email --out-dir ./reports
 """
 from __future__ import annotations
 
@@ -28,9 +36,11 @@ import html
 import json
 import os
 import re
+import smtplib
 import sys
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta, timezone
+from email.message import EmailMessage
 from pathlib import Path
 
 import requests
@@ -868,6 +878,90 @@ def send_max_report(report: dict, token: str, recipients: list[dict]) -> int:
     return sent
 
 
+def load_email_config() -> dict:
+    user = (os.environ.get("SMTP_USER") or "ivlevaestetika@gmail.com").strip()
+    password = (os.environ.get("SMTP_PASSWORD") or os.environ.get("EMAIL_PASSWORD") or "").strip()
+    sender = (os.environ.get("SMTP_FROM") or user).strip()
+    host = (os.environ.get("SMTP_HOST") or "smtp.gmail.com").strip()
+    raw_port = (os.environ.get("SMTP_PORT") or "465").strip()
+    try:
+        port = int(raw_port)
+    except ValueError as exc:
+        raise SystemExit("SMTP_PORT должен быть числом.") from exc
+    raw_security = (os.environ.get("SMTP_SECURITY") or ("ssl" if port == 465 else "starttls")).strip().lower()
+    raw_to = (os.environ.get("REPORT_EMAIL_TO") or os.environ.get("EMAIL_TO") or user).strip()
+    recipients = [item.strip() for item in re.split(r"[,;]+", raw_to) if item.strip()]
+    return {
+        "user": user,
+        "password": password,
+        "from": sender,
+        "host": host,
+        "port": port,
+        "security": raw_security,
+        "recipients": recipients,
+    }
+
+
+def send_email_report(
+    report: dict,
+    md_path: Path | None,
+    xlsx_path: Path | None,
+    html_path: Path | None,
+    short_path: Path | None = None,
+    config: dict | None = None,
+) -> int:
+    """Отправляет краткий отчёт в теле письма и полные файлы во вложениях."""
+    cfg = config or load_email_config()
+    if not cfg.get("password"):
+        raise SystemExit("Для отправки на почту задайте SMTP_PASSWORD.")
+    recipients = cfg.get("recipients") or []
+    if not recipients:
+        raise SystemExit("Не заданы получатели почты (REPORT_EMAIL_TO).")
+
+    day: date = report["day"]
+    message = EmailMessage()
+    message["Subject"] = f"Отчёт по звонкам клиники «Ивлева» — {fmt_date_ru(day)}"
+    message["From"] = cfg["from"]
+    message["To"] = ", ".join(recipients)
+    message.set_content(
+        build_short_report(report)
+        + "\n\nВо вложении: полный отчёт по звонкам (Excel, HTML, Markdown)."
+    )
+
+    attachments = [
+        (xlsx_path, "application", "vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx"),
+        (html_path, "text", "html", "html"),
+        (md_path, "text", "markdown", "md"),
+    ]
+    for path, maintype, subtype, ext in attachments:
+        if not path:
+            continue
+        file_path = Path(path)
+        if not file_path.exists():
+            continue
+        message.add_attachment(
+            file_path.read_bytes(),
+            maintype=maintype,
+            subtype=subtype,
+            filename=f"call-report-{day.isoformat()}.{ext}",
+        )
+
+    try:
+        if cfg.get("security") == "starttls":
+            with smtplib.SMTP(cfg["host"], cfg["port"], timeout=30) as smtp:
+                smtp.starttls()
+                smtp.login(cfg["user"], cfg["password"])
+                smtp.send_message(message)
+        else:
+            with smtplib.SMTP_SSL(cfg["host"], cfg["port"], timeout=30) as smtp:
+                smtp.login(cfg["user"], cfg["password"])
+                smtp.send_message(message)
+    except (smtplib.SMTPException, OSError) as exc:
+        raise RuntimeError(f"Не удалось отправить письмо: {type(exc).__name__}") from exc
+
+    return len(recipients)
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ежедневный отчёт по звонкам клиники «Ивлева».")
     parser.add_argument("--date", help="Дата отчёта в формате YYYY-MM-DD (по умолчанию — вчера).")
@@ -880,6 +974,11 @@ def parse_args() -> argparse.Namespace:
         "--send-max",
         action="store_true",
         help="Отправить краткий отчёт получателям в MAX (MAX_BOT_TOKEN, MAX_RECIPIENTS_JSON).",
+    )
+    parser.add_argument(
+        "--send-email",
+        action="store_true",
+        help="Отправить краткий отчёт письмом с полными файлами (SMTP_PASSWORD, REPORT_EMAIL_TO).",
     )
     return parser.parse_args()
 
@@ -931,6 +1030,17 @@ def main() -> int:
             )
         sent = send_max_report(report, token, recipients)
         print(f"MAX: отправлено получателям {sent} из {len(recipients)}")
+    if args.send_email:
+        email_config = load_email_config()
+        if not email_config.get("password") or not email_config.get("recipients"):
+            raise SystemExit(
+                "Для отправки на почту задайте SMTP_PASSWORD и REPORT_EMAIL_TO "
+                "(по умолчанию адрес берётся из SMTP_USER)."
+            )
+        email_sent = send_email_report(
+            report, md_path, xlsx_path, html_path, short_path, config=email_config
+        )
+        print(f"Email: отправлено получателям {email_sent}")
     print(f"Отчёт за {day.isoformat()}: {len(calls)} звонков")
     print(f"Markdown: {md_path}")
     print(f"Excel: {xlsx_path}")
