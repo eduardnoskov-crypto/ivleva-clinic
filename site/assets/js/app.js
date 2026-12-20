@@ -1509,7 +1509,10 @@
       let any = false;
       let total = 0;
       groups.forEach((group) => {
-        const groupName = ($(".price-group__head h3", group)?.textContent || "").toLowerCase();
+        const groupName = [
+          $(".price-group__head h3", group)?.textContent || "",
+          $(".price-group__note", group)?.textContent || "",
+        ].join(" ").toLowerCase();
         const groupMatch = !!q && groupName.includes(q);
         let visible = 0;
         $$(".price-table__row", group).forEach((row) => {
