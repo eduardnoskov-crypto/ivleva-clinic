@@ -38,6 +38,7 @@ import os
 import re
 import smtplib
 import sys
+import time as time_module
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta, timezone
 from email.message import EmailMessage
@@ -960,6 +961,27 @@ def send_email_report(
     return len(recipients)
 
 
+def wait_until_local(target: str) -> None:
+    """Ждёт указанное время ЧЧ:ММ по Челябинску (для расписания GitHub Actions)."""
+    try:
+        hours, minutes = (int(part) for part in target.split(":"))
+    except Exception as exc:
+        raise SystemExit("--wait-until ожидает время в формате ЧЧ:ММ.") from exc
+    if not (0 <= hours <= 23 and 0 <= minutes <= 59):
+        raise SystemExit("--wait-until ожидает время в формате ЧЧ:ММ.")
+    now = datetime.now(TZ)
+    target_dt = now.replace(hour=hours, minute=minutes, second=0, microsecond=0)
+    if target_dt <= now:
+        return
+    remaining = int((target_dt - now).total_seconds())
+    print(f"Ожидание до {hours:02d}:{minutes:02d} (Челябинск), {remaining // 60} мин.")
+    while True:
+        now = datetime.now(TZ)
+        if now >= target_dt:
+            break
+        time_module.sleep(min(60, max(1, int((target_dt - now).total_seconds()))))
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Ежедневный отчёт по звонкам клиники «Ивлева».")
     parser.add_argument("--date", help="Дата отчёта в формате YYYY-MM-DD (по умолчанию — вчера).")
@@ -978,11 +1000,17 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Отправить краткий отчёт письмом с файлами XLSX и Markdown (SMTP_PASSWORD, REPORT_EMAIL_TO).",
     )
+    parser.add_argument(
+        "--wait-until",
+        help="Ожидать время ЧЧ:ММ по Челябинску перед формированием и отправкой отчёта.",
+    )
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
+    if args.wait_until:
+        wait_until_local(args.wait_until)
     today_local = datetime.now(TZ).date()
     if args.date:
         try:

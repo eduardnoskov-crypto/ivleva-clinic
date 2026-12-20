@@ -2,8 +2,9 @@ name: Daily call report
 
 on:
   schedule:
-    # 04:00 UTC = 09:00 по Челябинску (UTC+5) — отчёт за предыдущий день
-    - cron: "0 4 * * *"
+    # GitHub может задерживать cron на часы, поэтому запускаем в 01:00 UTC
+    # (06:00 Челябинск) с запасом; скрипт сам ждёт 09:00 по Челябинску.
+    - cron: "0 1 * * *"
   workflow_dispatch:
     inputs:
       date:
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   report:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,8 +50,12 @@ jobs:
           SMTP_SECURITY: ${{ secrets.SMTP_SECURITY }}
           REPORT_EMAIL_TO: ${{ secrets.REPORT_EMAIL_TO }}
           REPORT_DATE: ${{ github.event.inputs.date }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           args=(--no-html --out-dir "$RUNNER_TEMP/ivleva-reports")
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            args+=(--wait-until "09:00")
+          fi
           if [ -n "$REPORT_DATE" ]; then
             args+=(--date "$REPORT_DATE")
           fi
