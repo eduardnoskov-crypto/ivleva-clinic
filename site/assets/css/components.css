@@ -2252,8 +2252,10 @@ body[data-page="privacy"] .floating-cta {
   margin-top: 18px;
   font-size: clamp(2.8rem, 5.4vw, 5.6rem);
   line-height: 0.92;
-  overflow-wrap: break-word;
-  hyphens: auto;
+}
+
+.page-hero h1.page-hero__title--long {
+  font-size: clamp(2.8rem, 5.4vw, 4.7rem);
 }
 
 .page-hero h1 em {
@@ -2535,7 +2537,7 @@ body[data-page="privacy"] .floating-cta {
 }
 
 .service-card__body h3 {
-  font-size: 26px;
+  font-size: clamp(1.15rem, 1.8vw, 1.625rem);
   line-height: 1;
 }
 
@@ -2824,7 +2826,7 @@ a.service-card__price:hover {
 }
 
 .sidebar-card h3 {
-  font-size: 26px;
+  font-size: clamp(1.4rem, 2.2vw, 1.625rem);
   line-height: 1;
 }
 
@@ -3116,7 +3118,7 @@ a.service-card__price:hover {
 
 .value-card h3 {
   margin-top: 16px;
-  font-size: 27px;
+  font-size: clamp(1.35rem, 2.2vw, 1.6875rem);
   line-height: 1;
 }
 
@@ -3552,7 +3554,6 @@ a.service-card__price:hover {
 .journal-featured__body h2 {
   margin-top: 14px;
   font-size: clamp(2.1rem, 3.4vw, 3.4rem);
-  overflow-wrap: break-word;
 }
 
 .journal-featured__body p {
@@ -3576,11 +3577,10 @@ a.service-card__price:hover {
 }
 
 .article-hero h1 {
-  max-width: 900px;
+  max-width: 1000px;
   margin-top: 18px;
   font-size: clamp(2.6rem, 4.8vw, 4.8rem);
   line-height: 0.95;
-  overflow-wrap: break-word;
 }
 
 .article-meta {
