@@ -1,9 +1,22 @@
 {
   "source": "https://vk.ru/id463800093",
   "source_label": "ВКонтакте",
-  "updated": "2026-12-18T08:59",
-  "updated_label": "18 декабря 2026",
+  "updated": "2026-12-21T09:54",
+  "updated_label": "21 декабря 2026",
   "posts": [
+    {
+      "id": "463800093_428",
+      "url": "https://vk.ru/wall463800093_428",
+      "date": "2026-12-21",
+      "date_label": "21 декабря 2026",
+      "text": "",
+      "images": [
+        "https://sun9-38.vkuserphoto.ru/s/v1/ig2/ujybdNAR6AWHLR0gt3fTM219z_Wd_JwI8J_YlR_8WVpDlfSBayV4gErPyelLSFwl_Ul8MpyXk4cRHnyhxGX36B8r.jpg?quality=95&as=32x21,48x32,72x48,108x72,160x107,240x160,360x240,480x320,540x360,640x427,720x480,1080x720,1280x853,1440x960,1536x1024&from=bu&u=r0loEo-3iYVwzBKDkNJPr02cAROyaJ_dKLpfIyrvRFE&cs=640x0"
+      ],
+      "is_event": false,
+      "is_video": false,
+      "video_embed": null
+    },
     {
       "id": "463800093_424",
       "url": "https://vk.ru/wall463800093_424",
