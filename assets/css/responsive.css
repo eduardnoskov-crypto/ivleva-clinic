@@ -1265,6 +1265,36 @@
   }
 }
 
+@media (max-width: 720px) {
+  .article-hero h1 {
+    font-size: clamp(1.55rem, 7.2vw, 2.6rem);
+  }
+
+  .article-body h2 {
+    font-size: clamp(1.35rem, 6.4vw, 1.9rem);
+  }
+
+  .service-content h2 {
+    font-size: clamp(1.35rem, 6vw, 2rem);
+  }
+
+  .journal-featured__body h2 {
+    font-size: clamp(1.8rem, 8.2vw, 2.1rem);
+  }
+
+  .price-section__copy h2 {
+    font-size: clamp(1.85rem, 8.6vw, 3.2rem);
+  }
+
+  .service-hero h1.service-hero__title--long {
+    font-size: clamp(1.55rem, 7.2vw, 3.5rem);
+  }
+
+  .page-hero h1.page-hero__title--long {
+    font-size: clamp(1.55rem, 7.2vw, 4rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
