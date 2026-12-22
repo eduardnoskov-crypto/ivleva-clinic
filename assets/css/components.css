@@ -382,8 +382,11 @@
   bottom: 0;
   left: 0;
   z-index: 80;
+  display: flex;
+  align-items: center;
+  height: var(--marquee-h);
   overflow: hidden;
-  padding: 17px 0;
+  padding: 0;
   background: var(--ink);
   color: var(--cream);
   border-top: 1px solid rgba(247, 241, 233, 0.08);
@@ -395,10 +398,12 @@
   align-items: center;
   gap: 44px;
   width: max-content;
+  height: 100%;
   animation: marquee 42s linear infinite;
 }
 
-.marquee:hover .marquee__track {
+.marquee:hover .marquee__track,
+.marquee:focus-within .marquee__track {
   animation-play-state: paused;
 }
 
@@ -406,12 +411,29 @@
   display: inline-flex;
   align-items: center;
   gap: 44px;
+  height: 100%;
+  padding: 0 2px;
   font-family: var(--font-display);
   font-size: 17px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   color: rgba(247, 241, 233, 0.8);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.25s var(--ease);
+}
+
+.marquee__item:hover,
+.marquee__item:focus-visible {
+  color: var(--cream);
+}
+
+.marquee__item:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: -8px;
+  border-radius: 4px;
 }
 
 .marquee__item::after {
