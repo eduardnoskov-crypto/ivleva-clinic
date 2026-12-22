@@ -353,8 +353,8 @@
 
 .legal__body p {
   margin-top: 12px;
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.78;
   color: var(--ink-soft);
 }
 
@@ -364,7 +364,7 @@
   margin-top: 12px;
   padding-left: 20px;
   list-style: disc;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--ink-soft);
 }
