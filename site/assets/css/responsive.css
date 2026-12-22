@@ -147,6 +147,34 @@
   }
 }
 
+/* Компоновка основателя: портрет сдвинут влево, карточка награды справа.
+   На средних ширинах двухколоночной сетки оставляем портрету место под награду. */
+@media (min-width: 921px) and (max-width: 1360px) {
+  .founder__media {
+    --founder-portrait-h: clamp(380px, 40vw, 580px);
+    padding: 0 0 34px 0;
+  }
+
+  .founder__media::before {
+    top: 24px;
+    left: -8px;
+    width: calc(var(--founder-portrait-h) * 0.65 * 0.8);
+  }
+
+  .founder__arch {
+    width: calc(var(--founder-portrait-h) * 0.65);
+    height: var(--founder-portrait-h);
+  }
+
+  .founder__arch img {
+    object-position: 100% 22%;
+  }
+
+  .founder__award {
+    right: 0;
+  }
+}
+
 @media (max-width: 920px) {
   .topbar {
     display: none;
@@ -324,16 +352,31 @@
 
   .founder__media {
     max-width: 560px;
-    padding-left: 24px;
+    padding: 0 0 26px 0;
+  }
+
+  .founder__media::before {
+    top: 18px;
+    left: -8px;
   }
 
   .founder__arch {
-    height: clamp(420px, 72vw, 600px);
+    width: clamp(228px, calc(100% - 110px), 420px);
+    height: 400px;
+  }
+
+  .founder__arch img {
+    object-position: 100% 22%;
   }
 
   .founder__award {
     right: 0;
-    width: 150px;
+    width: 126px;
+    padding: 9px;
+  }
+
+  .founder__award span {
+    letter-spacing: 0.03em;
   }
 
   .reviews__grid {
@@ -780,7 +823,7 @@
   }
 
   .founder__media {
-    padding: 0 0 26px 18px;
+    padding: 0 0 26px 0;
   }
 
   .founder__media::before {
@@ -788,12 +831,12 @@
   }
 
   .founder__arch {
-    height: 420px;
+    height: 400px;
     border-radius: 180px 180px 18px 18px;
   }
 
   .founder__award {
-    width: 120px;
+    width: 126px;
     padding: 9px;
   }
 
