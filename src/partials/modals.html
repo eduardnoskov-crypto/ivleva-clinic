@@ -41,10 +41,20 @@
           <label for="bm-comment">Комментарий или удобное время</label>
           <textarea id="bm-comment" name="comment" placeholder="Например: будни после 18:00"></textarea>
         </div>
-        <label class="checkbox">
-          <input type="checkbox" name="consent" required>
-          <span>Согласен(-на) с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a> и обработкой персональных данных</span>
-        </label>
+        <div class="form-consents">
+          <label class="checkbox">
+            <input type="checkbox" name="policy_ack" required>
+            <span>Ознакомлен(-а) с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> и <a href="terms.html" target="_blank" rel="noopener">Условиями записи и оказания услуг</a></span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" name="consent" required>
+            <span>Даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" name="marketing_consent">
+            <span>Хочу получать новости и специальные предложения — <a href="marketing-consent.html" target="_blank" rel="noopener">согласие на рекламные сообщения</a> (необязательно)</span>
+          </label>
+        </div>
         <button class="btn btn--wide" type="submit">
           Отправить заявку
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -55,8 +65,8 @@
         <div class="form-success__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
-        <h3>Заявка принята</h3>
-        <p>Спасибо! Администратор свяжется с вами в рабочее время, чтобы подтвердить запись.</p>
+        <h3>Заявка подготовлена</h3>
+        <p>Администратор свяжется с вами в рабочее время, чтобы подтвердить запись. Заявка с сайта не является подтверждённой записью до ответа администратора.</p>
       </div>
     </div>
   </div>

@@ -1364,6 +1364,7 @@
       if (data.phone) lines.push(`Телефон: ${data.phone}`);
       if (data.service) lines.push(`Услуга: ${data.service}`);
       if (data.comment) lines.push(`Комментарий: ${data.comment}`);
+      if (data.marketing_consent) lines.push("Согласие на рекламные сообщения: да");
       const message = lines.join("\n");
 
       // Open MAX while still inside the user gesture; clipboard is best-effort.
@@ -1378,7 +1379,7 @@
         if (title) title.textContent = "Заявка подготовлена";
         if (description) {
           description.textContent =
-            "Откройте чат MAX клиники, вставьте текст заявки и отправьте его администратору. Если текст не скопировался, используйте поле ниже.";
+            "Откройте чат MAX клиники, вставьте текст заявки и отправьте его администратору. Запись подтвердит администратор после получения заявки. Если текст не скопировался, используйте поле ниже.";
         }
 
         success.querySelector(".form-success__max")?.remove();
@@ -1454,9 +1455,10 @@
         setTimeout(() => (phone.style.borderColor = ""), 1800);
         return;
       }
-      const consent = $('input[name="consent"]', form);
-      if (consent && !consent.checked) {
-        consent.focus();
+      const requiredConsents = $$('input[name="policy_ack"], input[name="consent"]', form);
+      const missingConsent = requiredConsents.find((input) => !input.checked);
+      if (missingConsent) {
+        missingConsent.focus();
         return;
       }
       submitForm(form);
