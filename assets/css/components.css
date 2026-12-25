@@ -1157,7 +1157,8 @@
 
 .founder__award {
   position: absolute;
-  right: -10px;
+  right: auto;
+  left: -10px;
   bottom: 6%;
   width: 170px;
   padding: 12px;
