@@ -23,11 +23,11 @@
     })();
   </script>
   <noscript><link rel="stylesheet" href="assets/fonts/fonts.css"></noscript>
-  <link rel="stylesheet" href="assets/css/base.css?v=20261222d">
-  <link rel="stylesheet" href="assets/css/components.css?v=20261222d">
-  <link rel="stylesheet" href="assets/css/pages.css?v=20261222d">
-  <link rel="stylesheet" href="assets/css/equipment.css?v=20261222d">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=20261222d">
+  <link rel="stylesheet" href="assets/css/base.css?v=20261225a">
+  <link rel="stylesheet" href="assets/css/components.css?v=20261225a">
+  <link rel="stylesheet" href="assets/css/pages.css?v=20261225a">
+  <link rel="stylesheet" href="assets/css/equipment.css?v=20261225a">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=20261225a">
 </head>
 <body data-page="services">
   <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -133,8 +133,9 @@
           <a class="nav-dropdown__link" href="about.html#founder-word">Слово основателя</a>
           <a class="nav-dropdown__link" href="about.html#founder">Об основателе</a>
           <a class="nav-dropdown__link" href="about.html#team">Специалисты</a>
-          <a class="nav-dropdown__link" href="about.html#license">Документы</a>
+          <a class="nav-dropdown__link" href="documents.html">Документы</a>
           <a class="nav-dropdown__link" href="privacy.html">Политика</a>
+          <a class="nav-dropdown__link" href="terms.html">Условия записи</a>
           <a class="nav-dropdown__link" href="contacts.html#route">Как добраться</a>
         </div>
       </div>
@@ -238,8 +239,9 @@
       <a href="about.html#founder-word">Слово основателя</a>
       <a href="about.html#founder">Об основателе</a>
       <a href="about.html#team">Специалисты</a>
-      <a href="about.html#license">Документы</a>
+      <a href="documents.html">Документы</a>
       <a href="privacy.html">Политика</a>
+      <a href="terms.html">Условия записи</a>
       <a href="contacts.html#route">Как добраться</a>
     </div>
     <a class="mobile-nav__link" href="events.html">События <span>04</span></a>
@@ -283,8 +285,10 @@
 
   <div class="cookie" id="cookie" role="region" aria-label="Использование cookie">
   <p>
-    Мы используем cookie, чтобы сайт был удобнее. Продолжая просмотр, вы соглашаетесь
-    с <a href="privacy.html">политикой конфиденциальности</a>.
+    Мы используем необходимые cookie и локальное хранилище, чтобы сайт работал корректно.
+    Подробнее — в <a href="cookies.html">Политике cookie</a> и
+    <a href="privacy.html">Политике конфиденциальности</a>. Нажимая «Принять»,
+    вы соглашаетесь с их использованием.
   </p>
   <div class="cookie__actions">
     <button class="btn btn--light btn--sm" type="button" data-cookie-accept>Принять</button>
@@ -538,7 +542,7 @@
         <h5>Клиника</h5>
         <a href="about.html">О клинике</a>
         <a href="about.html#founder">Основатель</a>
-        <a href="about.html#license">Лицензия</a>
+        <a href="documents.html">Документы</a>
         <a href="journal.html">Журнал</a>
         <a href="events.html">События</a>
         <a href="index.html#reviews">Отзывы</a>
@@ -587,7 +591,9 @@
         Л041-01024-74/03578288. ОГРН 1237400027479, ИНН 7453354561.
         <br>
         <a href="privacy.html">Политика конфиденциальности</a> ·
-        <a href="privacy.html#consent">Согласие на обработку данных</a> ·
+        <a href="terms.html">Условия записи</a> ·
+        <a href="consent.html">Согласие на обработку данных</a> ·
+        <a href="cookies.html">Cookie</a> ·
         <a href="contacts.html">Как добраться</a>
       </div>
       <div class="footer__disclaimer">
@@ -642,10 +648,20 @@
           <label for="bm-comment">Комментарий или удобное время</label>
           <textarea id="bm-comment" name="comment" placeholder="Например: будни после 18:00"></textarea>
         </div>
-        <label class="checkbox">
-          <input type="checkbox" name="consent" required>
-          <span>Согласен(-на) с <a href="privacy.html" target="_blank" rel="noopener">политикой конфиденциальности</a> и обработкой персональных данных</span>
-        </label>
+        <div class="form-consents">
+          <label class="checkbox">
+            <input type="checkbox" name="policy_ack" required>
+            <span>Ознакомлен(-а) с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> и <a href="terms.html" target="_blank" rel="noopener">Условиями записи и оказания услуг</a></span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" name="consent" required>
+            <span>Даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" name="marketing_consent">
+            <span>Хочу получать новости и специальные предложения — <a href="marketing-consent.html" target="_blank" rel="noopener">согласие на рекламные сообщения</a> (необязательно)</span>
+          </label>
+        </div>
         <button class="btn btn--wide" type="submit">
           Отправить заявку
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -656,8 +672,8 @@
         <div class="form-success__icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
-        <h3>Заявка принята</h3>
-        <p>Спасибо! Администратор свяжется с вами в рабочее время, чтобы подтвердить запись.</p>
+        <h3>Заявка подготовлена</h3>
+        <p>Администратор свяжется с вами в рабочее время, чтобы подтвердить запись. Заявка с сайта не является подтверждённой записью до ответа администратора.</p>
       </div>
     </div>
   </div>
@@ -773,7 +789,7 @@
   </a>
 </div>
 
-  <script src="assets/js/app.js?v=20261219e" defer></script>
+  <script src="assets/js/app.js?v=20261225a" defer></script>
 </body>
 </html>
 

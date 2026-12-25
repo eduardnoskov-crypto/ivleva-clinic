@@ -1488,6 +1488,34 @@
   gap: 16px;
 }
 
+.reviews__privacy-note {
+  max-width: 860px;
+  padding: clamp(24px, 4vw, 38px);
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
+.reviews__privacy-note h3 {
+  margin: 12px 0 10px;
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  line-height: 1.2;
+}
+
+.reviews__privacy-note p {
+  max-width: 660px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.reviews__privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 18px;
+}
+
 .review-card {
   position: relative;
   display: flex;

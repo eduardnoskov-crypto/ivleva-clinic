@@ -375,6 +375,144 @@
   text-underline-offset: 2px;
 }
 
+.legal__body .cookie-table,
+.legal__body .fill-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 4px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.legal__body .cookie-table th,
+.legal__body .cookie-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid var(--line);
+}
+
+.legal__body .cookie-table th {
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 16px 0 4px;
+}
+
+.table-scroll .cookie-table {
+  min-width: 640px;
+  margin: 0;
+}
+
+.legal__body .fill-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: bottom;
+}
+
+.legal__body .fill-table td:first-child {
+  width: 42%;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.legal__body .fill-table .fill-line {
+  border-bottom: 1px solid var(--ink-soft);
+  min-width: 160px;
+}
+
+.doc-list {
+  display: grid;
+  gap: 12px;
+  margin: 26px 0 8px;
+}
+
+.doc-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 22px;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.doc-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(139, 89, 30, 0.25);
+  box-shadow: var(--shadow-sm);
+}
+
+.doc-card__num {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.doc-card__body {
+  display: grid;
+  gap: 4px;
+}
+
+.doc-card__body strong {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.doc-card__body span {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.doc-card__arrow {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--brown);
+}
+
+.form-consents {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+
+.form-consents .checkbox--dark {
+  color: rgba(247, 241, 233, 0.72);
+}
+
+.legal__body p.small.muted {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .doc-card {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .doc-card__num {
+    font-size: 20px;
+  }
+
+  .legal__body .fill-table td:first-child {
+    white-space: normal;
+  }
+}
+
 /* ---------- Booking page CTA strip ---------- */
 
 .cta-strip {
