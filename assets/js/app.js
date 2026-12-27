@@ -453,7 +453,7 @@
     hydratouch: {
       name: "HydraTouch H2",
       country: "Eunsung Global, Корея",
-      img: "assets/img/hydratouch-hero.jpg",
+      img: "assets/img/hydratouch-hero.jpg?v=20261227a",
       alt: "Аппарат HydraTouch H2 в клинике Ивлева",
       desc: "Водородный гидропилинг и ещё пять методик: очищение, дермабразия, миолифтинг, электропорация и охлаждающая маска.",
       bullets: [
