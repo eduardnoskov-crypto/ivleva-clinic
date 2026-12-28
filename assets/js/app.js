@@ -1625,7 +1625,7 @@
         if (atlasHint) {
           atlasHint.textContent = isActive
             ? atlasDefaultHint
-            : "На схеме подсвечены зоны аппарата " + (atlasNames[key] || btn.textContent.trim()) + ".";
+            : "На рисунках подсвечены зоны аппарата " + (atlasNames[key] || btn.textContent.trim()) + ".";
         }
       });
     });
