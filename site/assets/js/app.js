@@ -1596,6 +1596,42 @@
   }
 
   /* ------------------------------------------------------------
+     Атлас процедур: подсветка зон по аппарату
+     ------------------------------------------------------------ */
+  const atlasBoard = $("[data-atlas-board]");
+  if (atlasBoard) {
+    const atlasButtons = $$("[data-atlas-legend] [data-apparatus]");
+    const atlasHint = $("[data-atlas-hint]");
+    const atlasDefaultHint = atlasHint ? atlasHint.textContent.trim() : "";
+    const atlasNames = {
+      bbl: "BBL Hero",
+      sylfirm: "Sylfirm X",
+      hydratouch: "HydraTouch H2",
+      revixan: "Revixan Quatro",
+    };
+    atlasButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-apparatus");
+        const isActive = atlasBoard.getAttribute("data-active") === key;
+        if (isActive) {
+          atlasBoard.removeAttribute("data-active");
+        } else {
+          atlasBoard.setAttribute("data-active", key);
+        }
+        atlasButtons.forEach((other) => {
+          const active = !isActive && other === btn;
+          other.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        if (atlasHint) {
+          atlasHint.textContent = isActive
+            ? atlasDefaultHint
+            : "На схеме подсвечены зоны аппарата " + (atlasNames[key] || btn.textContent.trim()) + ".";
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------
      Current year
      ------------------------------------------------------------ */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));

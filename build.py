@@ -34,7 +34,7 @@ def meta(content: str, key: str, default: str = "") -> str:
 
 
 def strip_meta(content: str) -> str:
-    return re.sub(r"<!--\s*@(title|desc|page):.*?-->\s*", "", content, flags=re.S)
+    return re.sub(r"<!--\s*@(title|desc|page|hidden):.*?-->\s*", "", content, flags=re.S)
 
 
 def plain_text(value: str) -> str:
@@ -126,11 +126,15 @@ def build() -> None:
     SITE.mkdir(parents=True, exist_ok=True)
 
     pages = sorted(PAGES.glob("*.html"))
+    hidden_pages = set()
     for page in pages:
         raw = read(page)
         title = meta(raw, "title", "Ивлева — клиника косметологии")
         desc = meta(raw, "desc", "")
         page_id = meta(raw, "page", page.stem)
+        hidden = meta(raw, "hidden").lower() in ("1", "true", "yes")
+        if hidden:
+            hidden_pages.add(page)
         content = strip_meta(raw)
 
         html = (
@@ -144,13 +148,20 @@ def build() -> None:
             .replace("{{COOKIE}}", cookie)
             .replace("{{CONTENT}}", content)
         )
+        if hidden:
+            html = html.replace(
+                "</head>",
+                '  <meta name="robots" content="noindex, nofollow">\n</head>',
+                1,
+            )
         out = SITE / page.name
         out.write_text(html, encoding="utf-8")
         print(f"built {out.relative_to(ROOT)}")
 
     # Домен можно переопределить: SITE_URL=https://example.com python build.py
+    public_pages = [p for p in pages if p not in hidden_pages]
     urls = "\n".join(
-        f"  <url><loc>{SITE_URL}/{p.name}</loc></url>" for p in pages
+        f"  <url><loc>{SITE_URL}/{p.name}</loc></url>" for p in public_pages
     )
     (SITE / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -163,7 +174,7 @@ def build() -> None:
         encoding="utf-8",
     )
 
-    build_search_index(pages)
+    build_search_index(public_pages)
 
 
 if __name__ == "__main__":
