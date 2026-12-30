@@ -55,6 +55,9 @@ DEFAULT_CREDENTIALS = (
     / "ivleva-call-report"
     / "credentials.json"
 )
+NETWORK_TIMEOUT = 30
+NETWORK_ATTEMPTS = 3
+RETRY_DELAY_SECONDS = 5
 
 MONTHS = [
     "января", "февраля", "марта", "апреля", "мая", "июня",
@@ -87,7 +90,54 @@ def load_credentials() -> tuple[str, str]:
     )
 
 
-def make_session(login: str, password: str) -> requests.Session:
+def is_retryable_request_error(exc: Exception) -> bool:
+    if isinstance(exc, requests.HTTPError):
+        response = exc.response
+        status = getattr(response, "status_code", 0)
+        return status == 429 or 500 <= status < 600
+    return isinstance(exc, requests.RequestException)
+
+
+def is_retryable_smtp_error(exc: Exception) -> bool:
+    if isinstance(exc, (smtplib.SMTPAuthenticationError, smtplib.SMTPRecipientsRefused)):
+        return False
+    return isinstance(exc, (smtplib.SMTPException, OSError))
+
+
+def call_with_retries(
+    description: str,
+    func,
+    *,
+    attempts: int = NETWORK_ATTEMPTS,
+    delay: float = RETRY_DELAY_SECONDS,
+    retry_if=None,
+):
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return func()
+        except Exception as exc:
+            last_error = exc
+            retryable = retry_if(exc) if retry_if else True
+            if not retryable:
+                raise RuntimeError(f"{description}: {type(exc).__name__}: {exc}") from exc
+            if attempt >= attempts:
+                break
+            wait = delay * attempt
+            print(
+                f"{description}: попытка {attempt} из {attempts} не удалась "
+                f"({type(exc).__name__}: {exc}); повтор через {wait:g} с.",
+                file=sys.stderr,
+            )
+            time_module.sleep(wait)
+    assert last_error is not None
+    raise RuntimeError(
+        f"{description}: не удалось после {attempts} попыток "
+        f"({type(last_error).__name__}: {last_error})"
+    ) from last_error
+
+
+def _login_once(login: str, password: str) -> requests.Session:
     session = requests.Session()
     session.headers.update(
         {
@@ -102,7 +152,7 @@ def make_session(login: str, password: str) -> requests.Session:
     response = session.post(
         f"{BASE_URL}/login/api/auth",
         json={"login": login, "password": password},
-        timeout=30,
+        timeout=NETWORK_TIMEOUT,
     )
     response.raise_for_status()
     if "jwt" not in session.cookies:
@@ -110,8 +160,16 @@ def make_session(login: str, password: str) -> requests.Session:
     return session
 
 
-def fetch_users(session: requests.Session) -> list[dict]:
-    response = session.get(f"{BASE_URL}/api/list/UsersReportable", timeout=30)
+def make_session(login: str, password: str) -> requests.Session:
+    return call_with_retries(
+        "Вход в сервис «Простые Звонки»",
+        lambda: _login_once(login, password),
+        retry_if=is_retryable_request_error,
+    )
+
+
+def _fetch_users_once(session: requests.Session) -> list[dict]:
+    response = session.get(f"{BASE_URL}/api/list/UsersReportable", timeout=NETWORK_TIMEOUT)
     response.raise_for_status()
     data = response.json()
     users: list[dict] = []
@@ -133,15 +191,30 @@ def fetch_users(session: requests.Session) -> list[dict]:
     return users
 
 
+def fetch_users(session: requests.Session) -> list[dict]:
+    return call_with_retries(
+        "Получение списка пользователей",
+        lambda: _fetch_users_once(session),
+        retry_if=is_retryable_request_error,
+    )
+
+
 def fetch_success_seconds(session: requests.Session) -> int:
     try:
-        response = session.get(f"{BASE_URL}/api/current/parameters", timeout=30)
+        response = session.get(f"{BASE_URL}/api/current/parameters", timeout=NETWORK_TIMEOUT)
         response.raise_for_status()
         data = response.json()
         value = int(float(data.get("reports", {}).get("successSeconds", DEFAULT_SUCCESS_SECONDS)))
         return value if value > 0 else DEFAULT_SUCCESS_SECONDS
     except Exception:
         return DEFAULT_SUCCESS_SECONDS
+
+
+def _fetch_calls_page(session: requests.Session, params: dict) -> dict:
+    response = session.get(f"{BASE_URL}/api/history/calls", params=params, timeout=NETWORK_TIMEOUT)
+    response.raise_for_status()
+    data = response.json()
+    return data if isinstance(data, dict) else {}
 
 
 def fetch_calls_range(
@@ -165,9 +238,11 @@ def fetch_calls_range(
     total = None
     while page <= 100:
         params = dict(base_params, pageNumber=page)
-        response = session.get(f"{BASE_URL}/api/history/calls", params=params, timeout=30)
-        response.raise_for_status()
-        data = response.json()
+        data = call_with_retries(
+            f"Получение журнала звонков (страница {page})",
+            lambda current_params=params: _fetch_calls_page(session, current_params),
+            retry_if=is_retryable_request_error,
+        )
         batch = data.get("calls", []) if isinstance(data, dict) else []
         total_raw = data.get("totalCount") if isinstance(data, dict) else None
         total = int(total_raw) if total_raw is not None else None
@@ -945,18 +1020,18 @@ def send_email_report(
             filename=f"call-report-{day.isoformat()}.{ext}",
         )
 
-    try:
+    def send_once() -> None:
         if cfg.get("security") == "starttls":
-            with smtplib.SMTP(cfg["host"], cfg["port"], timeout=30) as smtp:
+            with smtplib.SMTP(cfg["host"], cfg["port"], timeout=NETWORK_TIMEOUT) as smtp:
                 smtp.starttls()
                 smtp.login(cfg["user"], cfg["password"])
                 smtp.send_message(message)
         else:
-            with smtplib.SMTP_SSL(cfg["host"], cfg["port"], timeout=30) as smtp:
+            with smtplib.SMTP_SSL(cfg["host"], cfg["port"], timeout=NETWORK_TIMEOUT) as smtp:
                 smtp.login(cfg["user"], cfg["password"])
                 smtp.send_message(message)
-    except (smtplib.SMTPException, OSError) as exc:
-        raise RuntimeError(f"Не удалось отправить письмо: {type(exc).__name__}") from exc
+
+    call_with_retries("Отправка письма", send_once, retry_if=is_retryable_smtp_error)
 
     return len(recipients)
 
@@ -1077,4 +1152,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except RuntimeError as exc:
+        print(f"Ошибка: {exc}", file=sys.stderr)
+        raise SystemExit(1) from None
