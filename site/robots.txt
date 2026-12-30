@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://eduardnoskov-crypto.github.io/ivleva-clinic/sitemap.xml
